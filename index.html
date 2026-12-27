@@ -121,7 +121,7 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 .object-article-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;border-bottom:1px solid var(--line)}
 .object-article-head h2{font-size:20px;margin:3px 0 0}
 .object-wiki-status{font-size:11px;color:#91a2b9}
-#objectWikiFrame{display:block;width:100%;height:900px;border:0;background:#fff}
+#objectWikiFrame{display:block;width:100%;height:900px;border:0;background:#fff}#objectWikiFrame[hidden]{display:none}
 .object-wiki-empty{padding:42px 25px;color:#aebdd0;min-height:220px}
 .object-wiki-empty h3{margin:0 0 8px;color:#e5edf8}
 .object-wiki-empty p{margin:0;line-height:1.65}
@@ -423,7 +423,7 @@ function renderNav(){
   const nav=$('nav');
   nav.innerHTML=`<button class="${currentCat===null?'active':''}" data-cat="overview"><span class="ico">⌂</span>${currentLanguage==='en'?'Overview':'Обзор'}</button>`+
     categories.map(c=>`<button draggable="true" data-cat="${c.id}" class="${currentCat===c.id?'active':''}"><span class="ico">${c.icon||'▦'}</span>${esc(c.name)}<span class="count">${items.filter(i=>i.categoryId===c.id&&!i.wishlist).length}</span></button>`).join('');
-  nav.querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(dragMoved){dragMoved=false;return;}currentCat=b.dataset.cat==='overview'?null:b.dataset.cat;showView();};if(b.dataset.cat&&b.dataset.cat!=='overview')bindCategoryDrag(b);});
+  nav.querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(dragMoved){dragMoved=false;return;}objectPageOpen=false;$('objectPage').hidden=true;currentCat=b.dataset.cat==='overview'?null:b.dataset.cat;showView();};if(b.dataset.cat&&b.dataset.cat!=='overview')bindCategoryDrag(b);});
   $('wishlistNav').classList.toggle('active',currentCat===WISHLIST);
   $('wishlistCount').textContent=items.filter(i=>i.wishlist).length;
 }
@@ -538,7 +538,7 @@ function loadDictionaryText(text){let section='',names=[],models={};for(const ra
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
 $('addItem').onclick=()=>newItem();$('addFromOverview').onclick=()=>newItem();
-$('wishlistNav').onclick=()=>{currentCat=WISHLIST;showView();};
+$('wishlistNav').onclick=()=>{objectPageOpen=false;$('objectPage').hidden=true;currentCat=WISHLIST;showView();};
 
 function fillCategorySelect(value){$('fCategory').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+`<option value="">Без категории</option>`;$('fCategory').value=value||currentCat||categories[0]?.id||'';updateCatalogFields();}
 $('fCategory').onchange=updateCatalogFields;$('fName').oninput=updateCatalogFields;if($('loadDictionary'))$('loadDictionary').onclick=()=>$('dictionaryFile').click();$('dictionaryFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadDictionaryText(await f.text());}catch{rvAlert('Не удалось прочитать локальную базу данных.');}e.target.value='';};
