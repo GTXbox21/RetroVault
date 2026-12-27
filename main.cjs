@@ -123,9 +123,9 @@ function createWindow() {
   });
 
   win.loadFile(path.join(__dirname, 'index.html'));
-  const openInAppBrowser = (url) => { if (/^https?:\\/\\//i.test(url)) win.webContents.send('retrovault:open-browser', url); };
+  const openInAppBrowser = (url) => { if (/^https?:\/\//i.test(url)) win.webContents.send('retrovault:open-browser', url); };
   win.webContents.setWindowOpenHandler(({ url }) => { openInAppBrowser(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (event, url) => { if (/^https?:\\/\\//i.test(url)) { event.preventDefault(); openInAppBrowser(url); } });
+  win.webContents.on('will-navigate', (event, url) => { if (/^https?:\/\//i.test(url)) { event.preventDefault(); openInAppBrowser(url); } });
 }
 
 app.whenReady().then(async () => {
