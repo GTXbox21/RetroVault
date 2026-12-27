@@ -562,10 +562,10 @@ async function deleteCurrent(){
 }
 $('deleteItem').onclick=deleteCurrent;
 function wikiDocument(article){
- let clean=String(article||'').replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi,'').replace(/<base\\b[^>]*>/gi,'').replace(/<meta[^>]+http-equiv=["']?refresh["']?[^>]*>/gi,'');
- const styles=(clean.match(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi)||[]).join('\\n');
- const body=clean.match(/<body\\b[^>]*>([\\s\\S]*?)<\\/body\\s*>/i);
- const content=body?body[1]:clean.replace(/<!doctype[^>]*>/gi,'').replace(/<\\/?html\\b[^>]*>/gi,'').replace(/<head\\b[^>]*>[\\s\\S]*?<\\/head\\s*>/gi,'');
+ let clean=String(article||'').replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<base\b[^>]*>/gi,'').replace(/<meta[^>]+http-equiv=["']?refresh["']?[^>]*>/gi,'');
+ const styles=(clean.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi)||[]).join('\n');
+ const body=clean.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
+ const content=body?body[1]:clean.replace(/<!doctype[^>]*>/gi,'').replace(/<\/?html\b[^>]*>/gi,'').replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/gi,'');
  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.7 Segoe UI,Arial,sans-serif;color:#202936;max-width:920px;margin:30px auto;padding:0 28px 45px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%;width:auto}td,th{border:1px solid #ccd3dc;padding:8px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}blockquote{border-left:3px solid #9ab5d8;padding-left:14px;color:#536477}</style>'+styles+'</head><body>'+content+'</body></html>';
 }
 async function openDetail(id){
