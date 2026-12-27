@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetroVault — коллекция</title>
+<style>
+.field[hidden]{display:none!important;}
+:root{--bg:#0d1119;--panel:#151c28;--panel2:#1b2533;--line:#293548;--text:#edf2fa;--muted:#91a0b5;--accent:#8db7ff;--accent2:#b5d0ff;--danger:#ff7777;--good:#7ed6ad;--shadow:0 18px 50px #0006}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#26364e 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#101722d9;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#9fc4ff,#547fc1);display:grid;place-items:center;color:#0b1524;font-size:21px;font-weight:800;box-shadow:0 8px 24px #6295db55}.brand b{letter-spacing:1.6px;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:1px}
+.side-label{font-size:10px;color:#718198;letter-spacing:1.6px;font-weight:700;padding:0 10px;margin-bottom:7px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#aab8ca;padding:10px 11px;border-radius:10px}.nav button:hover{background:#1b2737;color:white}.nav button.active{background:#23344b;border-color:#344d6c;color:#dceaff}.nav .ico{width:20px;text-align:center;font-size:16px}.nav .count{margin-left:auto;color:#7f91a9;font-size:11px}.settings-button{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #293548;border-radius:10px;background:#151f2c;color:#b9c9dd;text-align:left}.settings-button:hover{background:#26364b;border-color:#526b8b;color:#fff}.settings-button .gear{font-size:18px;width:20px;text-align:center}.settings-button .settings-caption{font-size:13px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:var(--muted);font-size:11px}
+.main{min-width:0;padding:28px clamp(18px,4vw,54px) 132px;max-width:1600px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:#dbe6f5;font-weight:600}.actions{display:flex;gap:9px;align-items:center}
+.btn{border:1px solid var(--line);background:#1a2534;color:#dce7f5;padding:9px 13px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}.btn:hover{background:#26364b;border-color:#425b7a}.btn.primary{background:#8db7ff;color:#0c1727;border-color:#8db7ff;font-weight:700}.btn.primary:hover{background:#a7c8ff}.btn.ghost{background:transparent}.btn.danger{color:#ffaaaa;border-color:#643b46;background:#2a1c25}
+h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:25px 0 30px}.stat{background:linear-gradient(145deg,#192333,#141c29);border:1px solid var(--line);border-radius:15px;padding:17px 18px}.stat .label{font-size:11px;color:var(--muted);letter-spacing:.8px}.stat .num{font-size:27px;font-weight:700;margin-top:4px;letter-spacing:-.8px}.stat .hint{font-size:11px;color:#718198;margin-top:2px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 15px;flex-wrap:wrap}.search{position:relative;flex:1;min-width:210px;max-width:420px}.search input{width:100%;padding:11px 13px 11px 38px;border-radius:10px;background:#141d2a;border:1px solid var(--line);color:var(--text);outline:none}.search input:focus,input:focus,textarea:focus,select:focus{border-color:#709bd8!important;box-shadow:0 0 0 3px #79a8ed20}.search span{position:absolute;left:13px;top:9px;color:#8394aa;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}.item{background:linear-gradient(160deg,#192333,#141b27);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:.18s;cursor:pointer;min-width:0}.item:hover{transform:translateY(-3px);border-color:#526b8b;box-shadow:var(--shadow)}.thumb{height:155px;background:#202b3b;display:grid;place-items:center;overflow:hidden;color:#71839b;font-size:38px}.thumb img{width:100%;height:100%;object-fit:cover}.item-body{padding:13px 14px 15px}.item-title{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-meta{font-size:11px;color:var(--muted);margin-top:4px}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#26364a;color:#b8cce6}.tag.good{background:#1d3a34;color:#9be0c1}.tag.warn{background:#423525;color:#f0c98e}
+.empty{border:1px dashed #3a4b62;border-radius:16px;padding:48px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty .big{font-size:38px;margin-bottom:10px}.empty b{display:block;color:#dbe6f5;font-size:16px;margin-bottom:5px}
+.modal-back{position:fixed;inset:0;background:#05080dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10;overflow:auto}.modal-back.show{display:flex}.modal{width:min(760px,100%);background:#151e2b;border:1px solid #35465d;border-radius:18px;box-shadow:0 30px 90px #000a;max-height:92vh;overflow:auto}.modal-head{padding:20px 23px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#151e2b;z-index:1}.modal-head h2{margin:0;font-size:19px}.modal-content{padding:22px 23px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#9eacc0;font-weight:650;letter-spacing:.3px}.field input,.field textarea,.field select{background:#0f1722;border:1px solid #344256;color:#edf2fa;border-radius:9px;padding:10px 11px;outline:none;width:100%}.field textarea{min-height:90px;resize:vertical}.modal-foot{padding:16px 23px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;position:sticky;bottom:0;background:#151e2b}.upload{border:1px dashed #526985;border-radius:12px;padding:15px;text-align:center;background:#111a27;color:#a9bad0}.upload input{display:none}.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.photo{width:78px;height:68px;position:relative;border-radius:8px;overflow:hidden;border:1px solid #40516a}.photo img{width:100%;height:100%;object-fit:cover}.photo button{position:absolute;right:3px;top:3px;border:0;border-radius:50%;background:#000b;color:white;width:20px;height:20px}
+.detail-hero{display:grid;grid-template-columns:minmax(0,1fr) 1fr;gap:20px}.detail-cover{height:260px;background:#202b3b;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:42px;color:#72849c}.detail-cover img{width:100%;height:100%;object-fit:cover}.detail-info h2{font-size:24px;margin:0 0 5px}.detail-info p{color:var(--muted);margin:0 0 14px}.detail-lines{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.detail-line{background:#101824;border:1px solid #29384b;padding:10px;border-radius:9px}.detail-line small{display:block;color:#8495ab;font-size:10px;margin-bottom:3px}.detail-line b{font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.rv-dialog-back{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:20px;background:#05080dcc;backdrop-filter:blur(5px)}
+.rv-dialog-back.show{display:flex}.rv-dialog{width:min(430px,100%);background:linear-gradient(155deg,#1b2738,#121a26);border:1px solid #3a506d;border-radius:16px;box-shadow:0 28px 90px #000b;overflow:hidden;animation:dialogIn .16s ease-out}
+.rv-dialog-head{padding:18px 20px 10px;font-size:16px;font-weight:700;color:#eaf2ff}.rv-dialog-body{padding:5px 20px 18px;color:#aebdd0;line-height:1.55}.rv-dialog-body input{display:block;width:100%;margin-top:13px;background:#0d1520;border:1px solid #3a4d66;border-radius:9px;color:#edf2fa;padding:11px 12px;outline:none}.rv-dialog-body input:focus{border-color:#8db7ff;box-shadow:0 0 0 3px #79a8ed20}.rv-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:13px 20px 18px}.rv-dialog-actions .btn{min-width:90px;justify-content:center}.rv-dialog-actions .btn.primary{background:#8db7ff;color:#0c1727;border-color:#8db7ff}@keyframes dialogIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+.settings-section{padding:14px 0;border-bottom:1px solid var(--line)}.settings-section:last-child{border-bottom:0}.settings-section h3{margin:0 0 10px;font-size:13px;color:#dce7f5}.settings-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:8px}.settings-select{width:100%;background:#0f1722;border:1px solid #344256;color:#edf2fa;border-radius:9px;padding:10px}.toast{position:fixed;bottom:22px;right:22px;background:#1d352e;border:1px solid #3c725d;color:#b9f1d8;padding:11px 15px;border-radius:10px;display:none;z-index:20;box-shadow:var(--shadow)}.toast.show{display:block}
+@media(max-width:850px){.settings-button{width:auto;white-space:nowrap}.app{grid-template-columns:1fr}.sidebar{padding:14px;position:static;border-right:0;border-bottom:1px solid var(--line)}.sidebar .side-label,.side-bottom{display:none}.nav{flex-direction:row;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding-top:22px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.main{padding-bottom:165px}.music-player{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.music-meta{min-width:0}.music-controls{grid-column:1/-1;grid-row:2;justify-content:center}.music-extra{grid-column:2;grid-row:1}.music-progress{grid-column:1/-1;grid-row:3}.topbar{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.form-grid,.detail-hero{grid-template-columns:1fr}.detail-lines{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb{height:120px}.actions{width:100%;flex-wrap:wrap}}
+
+/* Нижний музыкальный док */
+.music-player{position:fixed;z-index:8;left:250px;right:0;bottom:0;min-height:88px;
+  display:grid;grid-template-columns:minmax(180px,1.1fr) auto minmax(180px,1fr);
+  align-items:center;gap:18px;padding:12px 24px;
+  background:linear-gradient(110deg,#172335f5,#101925f7);border-top:1px solid #35465d;
+  box-shadow:0 -12px 35px #0005;backdrop-filter:blur(16px)}
+.music-meta{display:flex;align-items:center;gap:12px;min-width:0}
+.music-art{width:48px;height:48px;flex:0 0 48px;border-radius:11px;background:linear-gradient(145deg,#304967,#18283c);
+  display:grid;place-items:center;font-size:21px;color:#b9d5fa;border:1px solid #49617e}
+.music-track{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-sub{font-size:11px;color:#8fa1b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-controls{display:flex;align-items:center;justify-content:center;gap:9px}
+.music-btn{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#c5d3e5;font-size:17px}
+.music-btn:hover{background:#2b3b51;color:white}
+.music-btn.play{width:42px;height:42px;background:#8db7ff;color:#0c1727;font-size:18px}
+.music-extra{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.music-volume{width:88px;accent-color:#8db7ff}
+.music-progress{display:flex;align-items:center;gap:9px;min-width:0}
+.music-progress input{width:100%;accent-color:#8db7ff}
+.music-time{font-size:10px;color:#8294aa;font-variant-numeric:tabular-nums;white-space:nowrap}
+.music-playlist{position:absolute;right:18px;bottom:calc(100% + 10px);width:min(360px,calc(100vw - 28px));
+  max-height:330px;overflow:auto;background:#151f2d;border:1px solid #3b506b;border-radius:14px;
+  box-shadow:0 18px 55px #000b;padding:12px;display:none}
+.music-playlist.open{display:block}
+.music-playlist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:650}
+.music-row{display:flex;align-items:center;gap:9px;padding:9px;border-radius:9px;cursor:pointer;color:#c6d3e3}
+.music-row:hover,.music-row.active{background:#26384f}
+.music-row-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-row small{color:#8193aa;font-size:10px}
+.music-empty{padding:18px 8px;text-align:center;color:#8fa1b8;font-size:12px}
+@media(max-width:850px){.music-player{left:0}}
+
+
+/* Короткое интро при запуске */
+#introSplash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#1d3452 0,#0b111c 55%,#070b12 100%);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+#introSplash{animation:introFailsafe 3.2s 1.8s forwards}
+@keyframes introFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+#introSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{text-align:center;animation:introRise 1s cubic-bezier(.2,.8,.2,1) both}
+.intro-mark{width:88px;height:88px;margin:0 auto 22px;border-radius:25px;display:grid;place-items:center;font-size:48px;font-weight:900;color:#0b1524;background:linear-gradient(145deg,#d3e5ff,#6f9ddc 55%,#385b8a);box-shadow:0 0 35px #78aefb55,0 0 100px #477cc644;animation:markGlow 1.8s ease-in-out infinite alternate}
+.intro-name{font-size:25px;letter-spacing:7px;font-weight:800;color:#edf5ff}.intro-tag{font-size:10px;letter-spacing:4px;color:#8da9cc;margin-top:8px}
+.intro-line{width:190px;height:2px;margin:28px auto 0;background:#263a55;overflow:hidden;border-radius:5px}.intro-line:after{content:"";display:block;width:45%;height:100%;background:#a9ceff;box-shadow:0 0 12px #9ec7ff;animation:introLoad 1.45s ease-in-out both}
+@keyframes introRise{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes markGlow{from{box-shadow:0 0 22px #78aefb44,0 0 55px #477cc622}to{box-shadow:0 0 42px #78aefb99,0 0 110px #477cc666}}
+@keyframes introLoad{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+.item[draggable="true"],.nav button[draggable="true"],.cat-sort-row[draggable="true"]{cursor:grab}.item.dragging,.nav button.dragging,.cat-sort-row.dragging{opacity:.38}.item.drag-over{outline:2px solid #8db7ff;outline-offset:3px}.nav button.drag-over,.cat-sort-row.drag-over{border-color:#8db7ff!important;background:#263b56!important}
+.music-repeat.active{background:#29415d!important;border-color:#8db7ff!important;color:#dceaff!important;box-shadow:0 0 0 2px #8db7ff22}
+</style>
+</head>
+<body>
+<div id="introSplash" aria-hidden="true"><div class="intro-inner"><div class="intro-mark">R</div><div class="intro-name">RETROVAULT</div><div class="intro-tag">YOUR COLLECTION · YOUR HISTORY</div><div class="intro-line"></div></div></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">R</div><div><b>RETROVAULT</b><small>COLLECTION MANAGER</small></div></div>
+  <div>
+    <div class="side-label">БИБЛИОТЕКА</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-label" style="margin-top:22px">ЛИЧНОЕ</div>
+    <nav class="nav"><button id="wishlistNav"><span class="ico">♡</span>Список желаемого<span class="count" id="wishlistCount">0</span></button></nav>
+  </div>
+  <button class="settings-button" id="settingsBtn" title="Настройки"><span class="gear">⚙</span><span class="settings-caption">Настройки</span></button>
+  <div class="side-bottom">Локальная коллекция · данные хранятся на этом устройстве</div>
+</aside>
+<main class="main">
+  <div class="topbar"><div class="crumb">RetroVault <span style="color:#53647b">/</span> <strong id="crumb">Обзор</strong></div><div class="actions"><button class="btn" id="backupBtn">↧ Резервная копия</button><button class="btn" id="restoreBtn">↥ Импорт</button><input id="restoreFile" type="file" accept="application/json" hidden></div></div>
+  <section id="overview">
+    <h1>Твоя коллекция. Твоя история.</h1><p class="sub">Цифровой архив всего, что связано с игровым железом.</p>
+    <div class="stats">
+      <div class="stat"><div class="label">ВСЕГО ПРЕДМЕТОВ</div><div class="num" id="totalCount">0</div><div class="hint">Во всех разделах</div></div>
+      <div class="stat"><div class="label">РАЗДЕЛОВ</div><div class="num" id="catCount">0</div><div class="hint">Включая пользовательские</div></div>
+      <div class="stat"><div class="label">С ФОТОГРАФИЯМИ</div><div class="num" id="photoCount">0</div><div class="hint">Визуальный архив</div></div>
+      <div class="stat"><div class="label">СТОИМОСТЬ ПОКУПКИ</div><div class="num" id="valueCount">—</div><div class="hint">По заполненным ценам</div></div>
+    </div>
+    <div class="toolbar"><h2 style="font-size:17px;margin:0">Недавно добавленные</h2><button class="btn primary" id="addFromOverview">＋ Добавить предмет</button></div>
+    <div class="grid" id="recentGrid"></div>
+  </section>
+  <section id="categoryView" hidden>
+    <h1 id="categoryTitle">Консоли</h1><p class="sub" id="categoryDesc">Предметы этого раздела.</p>
+    <div class="toolbar"><div class="search"><span>⌕</span><input id="search" placeholder="Поиск по названию, модели, описанию..."></div><div class="actions"><button class="btn" id="manageCats">⚙ Настроить библиотеку</button><button class="btn primary" id="addItem">＋ Добавить</button></div></div>
+    <div class="grid" id="itemsGrid"></div>
+  </section>
+</main>
+</div>
+
+<div class="modal-back" id="itemModal"><div class="modal">
+  <div class="modal-head"><h2 id="itemModalTitle">Новый предмет</h2><button class="btn ghost" data-close="itemModal">✕</button></div>
+  <div class="modal-content"><form id="itemForm"><input type="hidden" id="itemId">
+    <div class="form-grid">
+      <div class="field"><label>НАЗВАНИЕ *</label><input id="fName" required list="consoleSuggestions" placeholder="Например, PlayStation 2"><datalist id="consoleSuggestions"></datalist></div>
+      <div class="field"><label>РАЗДЕЛ</label><select id="fCategory"></select></div>
+      <div class="field" id="brandField"><label id="brandLabel">ПРОИЗВОДИТЕЛЬ</label><input id="fBrand" placeholder="Sony, Sega, Nintendo..."></div>
+      <div class="field" id="modelField"><label>МОДЕЛЬ / РЕВИЗИЯ</label><input id="fModel" list="modelSuggestions" placeholder="SCPH-5502, VA0..."><datalist id="modelSuggestions"></datalist></div>
+      <div class="field" id="yearField" hidden><label>ГОД ВЫХОДА</label><select id="fYear"><option value="">Не указан</option></select></div>
+      <div class="field"><label>СОСТОЯНИЕ</label><select id="fCondition"><option>Отличное</option><option>Хорошее</option><option>Удовлетворительное</option><option>Требует ремонта</option><option>На запчасти</option></select></div>
+      <div class="field"><label>ЦЕНА ПОКУПКИ</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+      <div class="field"><label>ДАТА ПОКУПКИ <span style="color:#7f91a9;font-weight:400">(необязательно)</span></label><input id="fDate" type="date"></div>
+      <div class="field full"><label>ФОТОГРАФИИ</label><label class="upload" for="photoInput">＋ Нажми, чтобы выбрать изображения (можно несколько)<input id="photoInput" type="file" accept="image/*" multiple></label><div class="photos" id="photoPreview"></div></div>
+      <div class="field full"><label>ОПИСАНИЕ / ЗАМЕТКИ</label><textarea id="fNotes" placeholder="История покупки, особенности, серийный номер, модификации, ремонт..."></textarea></div>
+    </div>
+  </form></div>
+  <div class="modal-foot"><button class="btn danger" id="deleteItem" style="visibility:hidden">Удалить</button><div style="display:flex;gap:8px"><button class="btn" data-close="itemModal">Отмена</button><button class="btn primary" id="saveItem">Сохранить</button></div></div>
+</div></div>
+
+<div class="modal-back" id="detailModal"><div class="modal">
+  <div class="modal-head"><h2>Карточка предмета</h2><button class="btn ghost" data-close="detailModal">✕</button></div>
+  <div class="modal-content" id="detailContent"></div>
+  <div class="modal-foot"><button class="btn danger" id="detailDelete">Удалить</button><div style="display:flex;gap:8px"><button class="btn" data-close="detailModal">Закрыть</button><button class="btn primary" id="detailEdit">Изменить</button></div></div>
+</div></div>
+
+<div class="modal-back" id="catsModal"><div class="modal" style="max-width:520px">
+  <div class="modal-head"><h2>Настройка библиотеки</h2><button class="btn ghost" data-close="catsModal">✕</button></div>
+  <div class="modal-content"><div class="field"><label>НОВЫЙ РАЗДЕЛ</label><div style="display:flex;gap:8px"><input id="newCatName" placeholder="Например, Руководства"><button class="btn primary" id="createCat">＋</button></div></div><div class="field" style="margin-top:14px"><label>ЛОКАЛЬНАЯ БАЗА ДАННЫХ</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="openLocalDatabase">Открыть TXT</button><button class="btn" id="reloadLocalDatabase">Обновить подсказки</button><span id="dictionaryStatus" style="font-size:11px;color:var(--muted)">Встроенная база</span></div><input id="dictionaryFile" type="file" accept=".txt,text/plain" hidden><p class="settings-note">Файл RetroVault_локальная_база.txt хранится в папке данных программы. Открой его обычным Блокнотом, добавь свои строки и нажми «Обновить подсказки».</p></div><div id="catList" style="display:grid;gap:8px;margin-top:18px"></div><p style="font-size:11px;color:var(--muted);margin:15px 0 0">Создавай свои разделы, переименовывай их или удаляй. При удалении раздела все находящиеся в нём предметы будут удалены вместе с ним.</p></div>
+  <div class="modal-foot"><span></span><button class="btn" data-close="catsModal">Готово</button></div>
+</div></div>
+
+<div class="modal-back" id="settingsModal"><div class="modal" style="max-width:560px">
+  <div class="modal-head"><h2>Настройки RetroVault</h2><button class="btn ghost" data-close="settingsModal">✕</button></div>
+  <div class="modal-content">
+    <div class="settings-section"><h3>Язык интерфейса</h3><select id="languageSelect" class="settings-select"><option value="ru">Русский</option><option value="en">English</option></select><p class="settings-note">Язык можно изменить в любой момент. Данные коллекции при этом не затрагиваются.</p></div>
+    <div class="settings-section"><h3>Фон программы</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chooseBackground">Выбрать изображение</button><button class="btn" id="clearBackground">Сбросить фон</button></div><input id="backgroundFile" type="file" accept="image/*" hidden><p class="settings-note">Можно выбрать любую картинку с компьютера. Фон сохранится в настройках RetroVault и останется после перезапуска.</p></div>
+    <div class="settings-section"><h3>Локальная база данных подсказок</h3><p class="settings-note">TXT-файл можно редактировать вручную. Структура и примеры находятся в самом файле.</p><button class="btn" id="openDatabaseFromSettings">Открыть локальную базу данных</button></div>
+  </div>
+  <div class="modal-foot"><span></span><button class="btn" data-close="settingsModal">Готово</button></div>
+</div></div>
+
+<div class="music-player" id="musicPlayer">
+  <div class="music-meta">
+    <div class="music-art">♫</div>
+    <div style="min-width:0">
+      <div class="music-track" id="musicTitle">Музыка не выбрана</div>
+      <div class="music-sub" id="musicSubtitle">Добавь аудиофайлы со своего компьютера</div>
+    </div>
+  </div>
+  <div class="music-controls">
+    <button class="music-btn" id="musicPrev" title="Предыдущий трек">⏮</button>
+    <button class="music-btn play" id="musicPlay" title="Воспроизвести">▶</button>
+    <button class="music-btn" id="musicNext" title="Следующий трек">⏭</button><button class="music-btn music-repeat" id="musicRepeat" title="Повтор текущего трека">↻</button>
+  </div>
+  <div class="music-extra">
+    <button class="btn" id="musicAdd">＋ Музыка</button>
+    <input id="musicFiles" type="file" accept="audio/*" multiple hidden>
+    <button class="music-btn" id="musicPlaylistToggle" title="Плейлист">☷</button>
+    <span style="font-size:12px;color:#8fa1b8">🔊</span>
+    <input class="music-volume" id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость">
+  </div>
+  <div class="music-progress">
+    <span class="music-time" id="musicCurrentTime">0:00</span>
+    <input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
+    <span class="music-time" id="musicDuration">0:00</span>
+  </div>
+  <div class="music-playlist" id="musicPlaylist">
+    <div class="music-playlist-head"><span>Плейлист</span><button class="music-btn" id="musicClear" title="Очистить список">×</button></div>
+    <div id="musicPlaylistItems"><div class="music-empty">Пока нет треков. Нажми «＋ Музыка».</div></div>
+  </div>
+  <audio id="musicAudio" preload="metadata"></audio>
+</div>
+
+<div class="rv-dialog-back" id="rvDialogBack" role="presentation"><div class="rv-dialog" role="dialog" aria-modal="true" aria-labelledby="rvDialogTitle"><div class="rv-dialog-head" id="rvDialogTitle">RetroVault</div><div class="rv-dialog-body" id="rvDialogBody"></div><div class="rv-dialog-actions" id="rvDialogActions"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+
+const DB_NAME='RetroVaultDB', DB_VERSION=2;
+const WISHLIST='__wishlist__';
+let db, categories=[], items=[], currentCat=null, editingPhotos=[], selectedItem=null;
+let consoleNames=['Famicom','Super Nintendo','Nintendo 64','GameCube','Nintendo Switch','Sega Saturn','Dreamcast','PlayStation','PlayStation 2','PlayStation 3','PlayStation 5','Xbox','Xbox 360','Xbox One','Xbox Series X'];
+let consoleModels={
+  'Famicom':['HVC-001','HVC-101'], 'Super Nintendo':['SHVC-001','SNS-001'], 'Nintendo 64':['NUS-001'], 'GameCube':['DOL-001','DOL-101'], 'Nintendo Switch':['HAC-001','HAC-001(-01)','HDH-001','HEG-001'],
+  'Sega Saturn':['HST-3200','HST-3210','HST-3220','MK-80000'], 'Dreamcast':['HKT-3000','HKT-3010','HKT-3020'],
+  'PlayStation':['SCPH-1000','SCPH-3000','SCPH-5000','SCPH-5500','SCPH-5501','SCPH-5502','SCPH-7000','SCPH-7500','SCPH-9000'],
+  'PlayStation 2':['SCPH-10000','SCPH-30000','SCPH-39000','SCPH-50000','SCPH-70000','SCPH-75000','SCPH-77000','SCPH-79000','SCPH-90000'],
+  'PlayStation 3':['CECHA','CECHB','CECHC','CECHE','CECHG','CECHH','CECHL','CECH-2000','CECH-2500','CECH-3000','CECH-4000'],
+  'PlayStation 5':['CFI-10xx','CFI-11xx','CFI-12xx','CFI-20xx','CFI-70xx'], 'Xbox':['Original Xbox'],
+  'Xbox 360':['Xenon','Zephyr','Falcon','Jasper','Trinity','Corona'], 'Xbox One':['1540','1681','Xbox One S','Xbox One X'], 'Xbox Series X':['1882']
+};
+const defaults=['Консоли','Игры'];
+const $=id=>document.getElementById(id);
+// Музыкальный плеер. Файлы читаются напрямую с компьютера и не отправляются в сеть.
+const musicState={tracks:[],index:-1,playing:false,repeatCurrent:false};
+const musicAudio=$('musicAudio');
+function musicFormatTime(value){
+  if(!Number.isFinite(value)||value<0)return '0:00';
+  const m=Math.floor(value/60),s=Math.floor(value%60);
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+function musicRender(){
+  const track=musicState.tracks[musicState.index];
+  $('musicTitle').textContent=track?.name||'Музыка не выбрана';
+  $('musicSubtitle').textContent=track?`${musicState.index+1} из ${musicState.tracks.length} · локальный файл`:'Добавь аудиофайлы со своего компьютера';
+  $('musicPlay').textContent=musicState.playing?'Ⅱ':'▶';
+  $('musicPlay').title=musicState.playing?'Пауза':'Воспроизвести';
+  $('musicPlaylistItems').innerHTML=musicState.tracks.length?musicState.tracks.map((t,n)=>
+    `<div class="music-row ${n===musicState.index?'active':''}" data-track="${n}"><span>♫</span><span class="music-row-name">${esc(t.name)}</span><small>${n===musicState.index&&musicState.playing?'Играет':'Трек '+(n+1)}</small><button class="music-btn" data-remove-track="${n}" title="Убрать из списка">×</button></div>`
+  ).join(''):'<div class="music-empty">Пока нет треков. Нажми «＋ Музыка».</div>';
+  $('musicPlaylistItems').querySelectorAll('[data-track]').forEach(row=>row.onclick=e=>{
+    if(e.target.closest('[data-remove-track]'))return;
+    musicLoad(Number(row.dataset.track),true);
+  });
+  $('musicPlaylistItems').querySelectorAll('[data-remove-track]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const n=Number(b.dataset.removeTrack);
+    const wasCurrent=n===musicState.index;
+    const oldIndex=musicState.index;
+    URL.revokeObjectURL(musicState.tracks[n].url);
+    musicState.tracks.splice(n,1);
+    if(!musicState.tracks.length){
+      musicAudio.pause();musicAudio.removeAttribute('src');musicState.index=-1;musicState.playing=false;
+    }else if(n<oldIndex)musicState.index--;
+    else if(wasCurrent){musicState.index=Math.min(n,musicState.tracks.length-1);musicLoad(musicState.index,false);}
+    musicRender();
+  });
+}
+function musicLoad(index,autoplay){
+  if(index<0||index>=musicState.tracks.length)return;
+  musicState.index=index;
+  musicAudio.src=musicState.tracks[index].url;
+  musicAudio.load();
+  if(autoplay)musicAudio.play().then(()=>{musicState.playing=true;musicRender();}).catch(()=>{musicState.playing=false;musicRender();});
+  else{musicState.playing=false;musicRender();}
+}
+$('musicAdd').onclick=()=>$('musicFiles').click();
+$('musicFiles').onchange=e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith('audio/'));
+  for(const file of files)musicState.tracks.push({name:file.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(file),file});
+  if(musicState.index<0&&musicState.tracks.length)musicLoad(0,false);
+  musicRender();e.target.value='';
+  if(files.length)toast(`Добавлено треков: ${files.length}`);
+};
+$('musicPlay').onclick=()=>{
+  if(musicState.index<0){$('musicFiles').click();return;}
+  if(musicAudio.paused)musicAudio.play().then(()=>{musicState.playing=true;musicRender();}).catch(()=>toast('Не удалось воспроизвести этот файл'));
+  else musicAudio.pause();
+};
+$('musicPrev').onclick=()=>{
+  if(!musicState.tracks.length)return;
+  if(musicAudio.currentTime>3){musicAudio.currentTime=0;return;}
+  musicLoad((musicState.index-1+musicState.tracks.length)%musicState.tracks.length,true);
+};
+$('musicNext').onclick=()=>{
+  if(musicState.tracks.length)musicLoad((musicState.index+1)%musicState.tracks.length,true);
+};
+$('musicRepeat').onclick=()=>{musicState.repeatCurrent=!musicState.repeatCurrent;$('musicRepeat').classList.toggle('active',musicState.repeatCurrent);$('musicRepeat').title=musicState.repeatCurrent?'Повтор включён':'Повтор текущего трека';toast(musicState.repeatCurrent?'Повтор текущего трека включён':'Повтор выключен');};
+$('musicVolume').oninput=e=>musicAudio.volume=Number(e.target.value);
+$('musicSeek').oninput=e=>{
+  if(Number.isFinite(musicAudio.duration)&&musicAudio.duration>0)musicAudio.currentTime=musicAudio.duration*Number(e.target.value)/1000;
+};
+$('musicPlaylistToggle').onclick=()=>$('musicPlaylist').classList.toggle('open');
+$('musicClear').onclick=()=>{
+  musicAudio.pause();musicAudio.removeAttribute('src');
+  musicState.tracks.forEach(t=>URL.revokeObjectURL(t.url));
+  musicState.tracks=[];musicState.index=-1;musicState.playing=false;
+  musicRender();$('musicPlaylist').classList.remove('open');
+};
+musicAudio.onplay=()=>{musicState.playing=true;musicRender();};
+musicAudio.onpause=()=>{musicState.playing=false;musicRender();};
+musicAudio.onended=()=>{if(!musicState.tracks.length)return;if(musicState.repeatCurrent){musicAudio.currentTime=0;musicAudio.play().catch(()=>{});}else musicLoad((musicState.index+1)%musicState.tracks.length,true);};
+musicAudio.ontimeupdate=()=>{
+  $('musicCurrentTime').textContent=musicFormatTime(musicAudio.currentTime);
+  $('musicDuration').textContent=musicFormatTime(musicAudio.duration);
+  if(Number.isFinite(musicAudio.duration)&&musicAudio.duration>0)$('musicSeek').value=String(Math.round(musicAudio.currentTime/musicAudio.duration*1000));
+};
+musicAudio.onloadedmetadata=()=>{$('musicDuration').textContent=musicFormatTime(musicAudio.duration);};
+musicRender();
+$('consoleSuggestions').innerHTML=consoleNames.map(x=>`<option value="${esc(x)}">`).join('');fillYears();
+
+// Слой хранения отделён от интерфейса: сейчас используется IndexedDB браузера.
+// В настольной версии этот адаптер можно заменить подключением к выбранной базе данных.
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('categories'))d.createObjectStore('categories',{keyPath:'id'});if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});if(!d.objectStoreNames.contains('appSettings'))d.createObjectStore('appSettings',{keyPath:'key'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function all(store){return new Promise((resolve,reject)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function put(store,obj){return new Promise((resolve,reject)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).put(obj);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
+function del(store,id){return new Promise((resolve,reject)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).delete(id);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
+function get(store,id){return new Promise((resolve,reject)=>{const r=db.transaction(store).objectStore(store).get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400);}
+let rvDialogResolver=null;
+function rvDialog({title='RetroVault',message='',kind='alert',value='',placeholder=''}){return new Promise(resolve=>{rvDialogResolver=resolve;$('rvDialogTitle').textContent=title;$('rvDialogBody').textContent=message;if(kind==='prompt'){const input=document.createElement('input');input.id='rvDialogInput';input.value=value;input.placeholder=placeholder;$('rvDialogBody').appendChild(input);input.addEventListener('keydown',e=>{if(e.key==='Enter')rvDialogFinish(input.value);if(e.key==='Escape')rvDialogFinish(null);});}
+const actions=$('rvDialogActions');actions.innerHTML='';if(kind!=='alert'){const cancel=document.createElement('button');cancel.className='btn';cancel.textContent='Отмена';cancel.onclick=()=>rvDialogFinish(kind==='prompt'?null:false);actions.appendChild(cancel);}const ok=document.createElement('button');ok.className='btn primary';ok.textContent=kind==='confirm'?'Удалить':kind==='prompt'?'Сохранить':'Понятно';ok.onclick=()=>rvDialogFinish(kind==='prompt'?$('rvDialogInput').value:true);actions.appendChild(ok);$('rvDialogBack').classList.add('show');if(kind==='prompt')setTimeout(()=>$('rvDialogInput')?.focus(),0);else ok.focus();});}
+function rvDialogFinish(value){$('rvDialogBack').classList.remove('show');const done=rvDialogResolver;rvDialogResolver=null;if(done)done(value);}
+const rvConfirm=message=>rvDialog({title:'Подтверждение',message,kind:'confirm'});
+const rvAlert=message=>rvDialog({title:'Сообщение',message,kind:'alert'});
+const rvPrompt=(message,value='')=>rvDialog({title:'Изменить название',message,kind:'prompt',value,placeholder:'Название раздела'});
+$('rvDialogBack').addEventListener('click',e=>{if(e.target===$('rvDialogBack'))rvDialogFinish(false);});
+async function refresh(){categories=(await all('categories')).sort((a,b)=>(a.sortOrder??9999)-(b.sortOrder??9999));items=await all('items');renderNav();renderStats();if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();}
+function categoryName(id){return categories.find(c=>c.id===id)?.name||'Без категории';}
+function renderNav(){
+  const nav=$('nav');
+  nav.innerHTML=`<button class="${currentCat===null?'active':''}" data-cat="overview"><span class="ico">⌂</span>${currentLanguage==='en'?'Overview':'Обзор'}</button>`+
+    categories.map(c=>`<button draggable="true" data-cat="${c.id}" class="${currentCat===c.id?'active':''}"><span class="ico">${c.icon||'▦'}</span>${esc(c.name)}<span class="count">${items.filter(i=>i.categoryId===c.id&&!i.wishlist).length}</span></button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(dragMoved){dragMoved=false;return;}currentCat=b.dataset.cat==='overview'?null:b.dataset.cat;showView();};if(b.dataset.cat&&b.dataset.cat!=='overview')bindCategoryDrag(b);});
+  $('wishlistNav').classList.toggle('active',currentCat===WISHLIST);
+  $('wishlistCount').textContent=items.filter(i=>i.wishlist).length;
+}
+let dragMoved=false;
+function bindCategoryDrag(el){
+  const categoryId=()=>el.dataset.cat||el.dataset.catSort;
+  el.addEventListener('dragstart',e=>{dragMoved=false;e.dataTransfer.setData('text/plain',categoryId());e.dataTransfer.effectAllowed='move';el.classList.add('dragging');});
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over');});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+  el.addEventListener('drop',async e=>{e.preventDefault();el.classList.remove('drag-over');const from=e.dataTransfer.getData('text/plain'),to=categoryId();if(!from||from===to)return;const arr=[...categories],a=arr.findIndex(x=>x.id===from),b=arr.findIndex(x=>x.id===to);if(a<0||b<0)return;const [moved]=arr.splice(a,1);arr.splice(b,0,moved);for(let n=0;n<arr.length;n++){arr[n].sortOrder=n;await put('categories',arr[n]);}dragMoved=true;await refresh();if(el.dataset.catSort)renderCats();setTimeout(()=>dragMoved=false,250);toast('Порядок разделов изменён');});
+}
+function bindItemDrag(root){
+  root.querySelectorAll('[data-item]').forEach(el=>{
+    el.draggable=true;
+    el.addEventListener('dragstart',e=>{dragMoved=false;e.dataTransfer.setData('text/plain',el.dataset.item);e.dataTransfer.effectAllowed='move';el.classList.add('dragging');});
+    el.addEventListener('dragend',()=>{el.classList.remove('dragging');root.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));});
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over');});
+    el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+    el.addEventListener('drop',async e=>{e.preventDefault();el.classList.remove('drag-over');const from=e.dataTransfer.getData('text/plain'),to=el.dataset.item;if(!from||from===to)return;const sample=items.find(i=>i.id===from),target=items.find(i=>i.id===to);if(!sample||!target||sample.wishlist!==target.wishlist||(!sample.wishlist&&sample.categoryId!==target.categoryId))return;const arr=items.filter(i=>i.wishlist===sample.wishlist&&(sample.wishlist||i.categoryId===sample.categoryId)).sort((a,b)=>(a.sortOrder??9999)-(b.sortOrder??9999));const a=arr.findIndex(x=>x.id===from),b=arr.findIndex(x=>x.id===to);const [moved]=arr.splice(a,1);arr.splice(b,0,moved);for(let n=0;n<arr.length;n++){arr[n].sortOrder=n;await put('items',arr[n]);}dragMoved=true;await refresh();setTimeout(()=>dragMoved=false,250);toast('Порядок предметов изменён');});
+    el.onclick=()=>{if(dragMoved){dragMoved=false;return;}openDetail(el.dataset.item);};
+  });
+}
+function renderStats(){$('totalCount').textContent=items.filter(i=>!i.wishlist).length;$('catCount').textContent=categories.length;$('photoCount').textContent=items.filter(i=>!i.wishlist&&i.photos?.length).length;const sum=items.filter(i=>!i.wishlist).reduce((a,i)=>a+(Number(i.price)||0),0);$('valueCount').textContent=sum?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(sum):'—';}
+function card(i){const img=i.photos?.[0];return `<article class="item" data-item="${i.id}"><div class="thumb">${img?`<img src="${img}" alt="">`:'▧'}</div><div class="item-body"><div class="item-title">${esc(i.name)}</div><div class="item-meta">${esc(i.wishlist?'Будущая покупка':([i.brand,isConsoleCategory(i.categoryId)?i.model:'',(isGamesCategory(i.categoryId)||isConsoleCategory(i.categoryId))?(i.year||''):(!isGamesCategory(i.categoryId)?i.model:'')].filter(Boolean).join(' · ')||categoryName(i.categoryId)))}</div><div class="tags">${i.wishlist?'<span class="tag warn">♡ В списке желаемого</span>':`<span class="tag ${i.condition==='Отличное'||i.condition==='Хорошее'?'good':i.condition==='Требует ремонта'?'warn':''}">${esc(i.condition||'Состояние не указано')}</span>`}${i.photos?.length?`<span class="tag">▧ ${i.photos.length}</span>`:''}</div></div></article>`;}
+function bindCards(root){root.querySelectorAll('[data-item]').forEach(el=>el.onclick=()=>openDetail(el.dataset.item));}
+function renderRecent(){const recent=items.filter(i=>!i.wishlist).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,8);$('recentGrid').innerHTML=recent.length?recent.map(card).join(''):`<div class="empty"><div class="big">▧</div><b>Коллекция пока пуста</b>Добавь первый предмет — и начнём собирать твой цифровой музей.</div>`;bindCards($('recentGrid'));}
+function showView(){
+  $('overview').hidden=!!currentCat;
+  $('categoryView').hidden=!currentCat;
+  $('crumb').textContent=currentCat===WISHLIST?(currentLanguage==='en'?'Wishlist':'Список желаемого'):(currentCat?categoryName(currentCat):(currentLanguage==='en'?'Overview':'Обзор'));
+  renderNav();
+  if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();
+}
+function renderCategory(){
+  const cat=categories.find(c=>c.id===currentCat);
+  if(!cat){currentCat=null;showView();return;}
+  $('categoryTitle').textContent=cat.name;
+  $('categoryDesc').textContent=currentLanguage==='en'?`${items.filter(i=>i.categoryId===currentCat&&!i.wishlist).length} items in this section`:`${items.filter(i=>i.categoryId===currentCat&&!i.wishlist).length} предметов в разделе`;
+  $('search').value=$('search').value||'';
+  const q=$('search').value.toLowerCase();
+  const found=items.filter(i=>!i.wishlist&&i.categoryId===currentCat&&[i.name,i.brand,i.model,i.year,i.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.sortOrder??9999)-(b.sortOrder??9999));
+  $('manageCats').hidden=false;
+  $('itemsGrid').innerHTML=found.length?found.map(card).join(''):`<div class="empty"><div class="big">▧</div><b>${q?'Ничего не найдено':'Здесь пока пусто'}</b>${q?'Попробуй изменить запрос.':'Добавь сюда первый предмет коллекции.'}</div>`;
+  bindCards($('itemsGrid'));bindItemDrag($('itemsGrid'));
+}
+function renderWishlist(){
+  $('categoryTitle').textContent=currentLanguage==='en'?'Wishlist':'Список желаемого';
+  $('categoryDesc').textContent=currentLanguage==='en'?'Things you would like to add to your collection one day.':'Покупки, которые хочется однажды добавить в коллекцию.';
+  $('manageCats').hidden=true;
+  const q=$('search').value.toLowerCase();
+  const found=items.filter(i=>i.wishlist&&[i.name,i.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.sortOrder??9999)-(b.sortOrder??9999));
+  $('itemsGrid').innerHTML=found.length?found.map(card).join(''):`<div class="empty"><div class="big">♡</div><b>${q?'Ничего не найдено':'Пока ничего не запланировано'}</b>${q?'Попробуй изменить запрос.':'Добавь сюда то, что хочется приобрести в будущем.'}</div>`;
+  bindCards($('itemsGrid'));bindItemDrag($('itemsGrid'));
+}
+function norm(s){return String(s||'').trim().toLowerCase();}
+function isGamesCategory(id){return norm(categoryName(id))==='игры';}
+function isConsoleCategory(id){return norm(categoryName(id))==='консоли';}
+function fillYears(){const sel=$('fYear');if(sel.options.length>1)return;for(let y=2026;y>=1958;y--){const o=document.createElement('option');o.value=String(y);o.textContent=String(y);sel.appendChild(o);}}
+function consoleKey(){const typed=norm($('fName').value);return consoleNames.find(n=>norm(n)===typed)||Object.keys(consoleModels).find(n=>norm(n)===typed)||'';}
+function updateCatalogFields(){const game=isGamesCategory($('fCategory').value), consoleItem=isConsoleCategory($('fCategory').value);$('modelField').hidden=game;$('yearField').hidden=!(game||consoleItem);$('brandLabel').textContent=game?'ИЗДАТЕЛЬ / РАЗРАБОТЧИК':'ПРОИЗВОДИТЕЛЬ';$('fBrand').placeholder=game?'Sony, Nintendo, Konami...':'Sony, Sega, Nintendo...';$('fModel').list=consoleItem?'modelSuggestions':'';const key=consoleKey();$('modelSuggestions').innerHTML=(consoleModels[key]||[]).map(x=>`<option value="${esc(x)}">`).join('');}
+function loadDictionaryText(text){let section='',names=[],models={};for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;if(/^\[.+\]$/.test(line)){section=line.slice(1,-1).trim().toUpperCase();continue;}if(section==='CONSOLES'||section==='КОНСОЛИ'){names.push(line);}else if(section==='MODELS'||section==='МОДЕЛИ'){const ix=line.indexOf('=');if(ix>0){const key=line.slice(0,ix).trim();models[key]=line.slice(ix+1).split(';').map(x=>x.trim()).filter(Boolean);}}}if(names.length)consoleNames=names;if(Object.keys(models).length)consoleModels=models;$('consoleSuggestions').innerHTML=consoleNames.map(x=>`<option value="${esc(x)}">`).join('');updateCatalogFields();$('dictionaryStatus').textContent='Загружен пользовательский справочник';toast('Текстовый справочник загружен');}
+function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+$('addItem').onclick=()=>newItem();$('addFromOverview').onclick=()=>newItem();
+$('wishlistNav').onclick=()=>{currentCat=WISHLIST;showView();};
+
+function fillCategorySelect(value){$('fCategory').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+`<option value="">Без категории</option>`;$('fCategory').value=value||currentCat||categories[0]?.id||'';updateCatalogFields();}
+$('fCategory').onchange=updateCatalogFields;$('fName').oninput=updateCatalogFields;if($('loadDictionary'))$('loadDictionary').onclick=()=>$('dictionaryFile').click();$('dictionaryFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadDictionaryText(await f.text());}catch{rvAlert('Не удалось прочитать локальную базу данных.');}e.target.value='';};
+function newItem(){ $('itemForm').reset();$('itemId').value='';editingPhotos=[];fillCategorySelect(currentCat===WISHLIST?null:currentCat);fillYears();$('fYear').value='';$('photoPreview').innerHTML='';updateCatalogFields();$('itemModalTitle').textContent=currentCat===WISHLIST?'Новое желание':'Новый предмет';$('deleteItem').style.visibility='hidden';openModal('itemModal');}
+function editItem(i){$('itemForm').reset();$('itemId').value=i.id;fillCategorySelect(i.categoryId);fillYears();$('fName').value=i.name||'';$('fBrand').value=i.brand||'';$('fModel').value=i.model||'';$('fYear').value=i.year||'';$('fCondition').value=i.condition||'Хорошее';$('fPrice').value=i.price??'';$('fDate').value=i.date||'';$('fNotes').value=i.notes||'';updateCatalogFields();editingPhotos=[...(i.photos||[])];renderPhotoPreview();$('itemModalTitle').textContent='Изменить предмет';$('deleteItem').style.visibility='visible';openModal('itemModal');}
+$('photoInput').onchange=async e=>{for(const file of [...e.target.files]){if(!file.type.startsWith('image/'))continue;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});editingPhotos.push(data);}e.target.value='';renderPhotoPreview();};
+function renderPhotoPreview(){$('photoPreview').innerHTML=editingPhotos.map((p,n)=>`<div class="photo"><img src="${p}"><button type="button" data-photo="${n}">×</button></div>`).join('');$('photoPreview').querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{editingPhotos.splice(+b.dataset.photo,1);renderPhotoPreview();});}
+$('saveItem').onclick=async()=>{const form=$('itemForm');if(!form.reportValidity())return;const id=$('itemId').value||uid();const old=items.find(i=>i.id===id);const obj={id,name:$('fName').value.trim(),categoryId:$('fCategory').value||'',brand:$('fBrand').value.trim(),model:isGamesCategory($('fCategory').value)?(old?.model||''):$('fModel').value.trim(),year:(isGamesCategory($('fCategory').value)||isConsoleCategory($('fCategory').value))?$('fYear').value:'',condition:$('fCondition').value,price:$('fPrice').value,date:$('fDate').value,notes:$('fNotes').value.trim(),photos:editingPhotos,wishlist:currentCat===WISHLIST?true:!!old?.wishlist,sortOrder:old?.sortOrder,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await put('items',obj);closeModal('itemModal');await refresh();toast('Предмет сохранён');};
+async function deleteCurrent(){const id=$('itemId').value||selectedItem;if(!id)return;if(!await rvConfirm('Удалить эту запись из каталога?'))return;await del('items',id);closeModal('itemModal');closeModal('detailModal');await refresh();toast('Запись удалена');}
+$('deleteItem').onclick=deleteCurrent;$('detailDelete').onclick=deleteCurrent;
+function openDetail(id){selectedItem=id;const i=items.find(x=>x.id===id);if(!i)return;const hero=i.photos?.[0];$('detailContent').innerHTML=`<div class="detail-hero"><div class="detail-cover">${hero?`<img src="${hero}">`:'▧'}</div><div class="detail-info"><span class="tag">${i.wishlist?'Список желаемого':esc(categoryName(i.categoryId))}</span><h2 style="margin-top:10px">${esc(i.name)}</h2><p>${esc([i.brand,isConsoleCategory(i.categoryId)?i.model:'',(isGamesCategory(i.categoryId)||isConsoleCategory(i.categoryId))?(i.year?'Год выхода: '+i.year:''):(!isGamesCategory(i.categoryId)?i.model:'')].filter(Boolean).join(' · '))}</p><span class="tag ${i.condition==='Отличное'||i.condition==='Хорошее'?'good':i.condition==='Требует ремонта'?'warn':''}">${esc(i.condition||'Не указано')}</span><div class="detail-lines"><div class="detail-line"><small>ЦЕНА ПОКУПКИ</small><b>${i.price?esc(i.price):'—'}</b></div><div class="detail-line"><small>ДАТА ПОКУПКИ</small><b>${esc(i.date||'—')}</b></div><div class="detail-line"><small>ФОТОГРАФИЙ</small><b>${i.photos?.length||0}</b></div></div></div></div>${i.photos?.length>1?`<div class="photos" style="margin-top:16px">${i.photos.slice(1).map(p=>`<div class="photo" style="width:100px;height:82px"><img src="${p}"></div>`).join('')}</div>`:''}<div style="margin-top:20px"><div class="side-label" style="padding:0;margin-bottom:7px">ОПИСАНИЕ И ЗАМЕТКИ</div><div style="white-space:pre-wrap;color:#c1ccda;background:#101824;padding:13px;border-radius:10px;min-height:55px">${esc(i.notes||'Нет заметок')}</div></div>`;openModal('detailModal');}
+$('detailEdit').onclick=()=>{const i=items.find(x=>x.id===selectedItem);closeModal('detailModal');if(i)editItem(i);};
+$('search').oninput=()=>{if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();};
+$('manageCats').onclick=()=>{renderCats();openModal('catsModal')};
+function renderCats(){$('catList').innerHTML=categories.map(c=>`<div class="cat-sort-row" draggable="true" data-cat-sort="${c.id}" style="display:flex;gap:8px;align-items:center;background:#101824;border:1px solid #29384b;padding:9px;border-radius:9px"><span style="color:#71839b">⠿</span><span style="flex:1">▦ ${esc(c.name)} <small style="color:#8495ab">(${items.filter(i=>i.categoryId===c.id).length})</small></span><button type="button" class="btn" data-rename="${c.id}">Переименовать</button><button type="button" class="btn danger" data-catdel="${c.id}">×</button></div>`).join('');$('catList').querySelectorAll('[data-cat-sort]').forEach(bindCategoryDrag);$('catList').querySelectorAll('[data-rename]').forEach(b=>b.onclick=async()=>{const c=categories.find(x=>x.id===b.dataset.rename);if(!c)return;const n=await rvPrompt('Укажи новое название раздела:',c.name);if(typeof n==='string'&&n.trim()){c.name=n.trim();await put('categories',c);await refresh();renderCats();$('newCatName').focus();}});$('catList').querySelectorAll('[data-catdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.catdel;const linked=items.filter(x=>x.categoryId===id);if(!await rvConfirm(`Удалить раздел и все его предметы (${linked.length})? Это действие нельзя отменить.`))return;for(const i of linked)await del('items',i.id);await del('categories',id);if(currentCat===id)currentCat=null;await refresh();renderCats();$('newCatName').focus();});}
+$('createCat').type='button';$('createCat').onclick=async()=>{const input=$('newCatName');const name=input.value.trim();if(!name){input.focus();return;}if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('Такой раздел уже есть');input.focus();return;}await put('categories',{id:uid(),name,icon:'▦',sortOrder:categories.length});input.value='';await refresh();renderCats();input.focus();toast('Раздел создан');};
+$('newCatName').addEventListener('keydown',e=>{if(e.key==='Enter'){$('createCat').click();}});
+$('manageCats').addEventListener('click',()=>setTimeout(()=>$('newCatName').focus(),80));
+// Настройки интерфейса, локальной базы подсказок и фонового изображения.
+const languageText={
+ ru:{settings:'Настройки',overview:'Обзор',wishlist:'Список желаемого',backup:'Резервная копия',import:'Импорт',recent:'Недавно добавленные',add:'Добавить предмет',library:'Библиотека',manage:'Настроить библиотеку',search:'Поиск по названию, модели, описанию...',all:'Всего предметов',sections:'Разделов',photos:'С фотографиями',cost:'Стоимость покупки',save:'Сохранить',cancel:'Отмена',close:'Закрыть'},
+ en:{settings:'Settings',overview:'Overview',wishlist:'Wishlist',backup:'Backup',import:'Import',recent:'Recently added',add:'Add item',library:'Library',manage:'Manage library',search:'Search by name, model, description...',all:'Total items',sections:'Sections',photos:'With photos',cost:'Purchase value',save:'Save',cancel:'Cancel',close:'Close'}
+};
+let currentLanguage='ru';
+function applyLanguage(lang){currentLanguage=lang==='en'?'en':'ru';const d=languageText[currentLanguage];
+ const ruToEn={'БИБЛИОТЕКА':'LIBRARY','ЛИЧНОЕ':'PERSONAL','Настройка библиотеки':'Library settings','Новый предмет':'New item','Карточка предмета':'Item details','Название *':'Name *','НАЗВАНИЕ *':'NAME *','РАЗДЕЛ':'SECTION','ПРОИЗВОДИТЕЛЬ':'MANUFACTURER','МОДЕЛЬ / РЕВИЗИЯ':'MODEL / REVISION','ГОД ВЫХОДА':'RELEASE YEAR','СОСТОЯНИЕ':'CONDITION','ЦЕНА ПОКУПКИ':'PURCHASE PRICE','ДАТА ПОКУПКИ':'PURCHASE DATE','ФОТОГРАФИИ':'PHOTOS','ОПИСАНИЕ / ЗАМЕТКИ':'DESCRIPTION / NOTES','НОВЫЙ РАЗДЕЛ':'NEW SECTION','ЛОКАЛЬНАЯ БАЗА ДАННЫХ':'LOCAL HINT DATABASE','Открыть TXT':'Open TXT','Обновить подсказки':'Refresh suggestions','Переименовать':'Rename','Удалить':'Delete','Отмена':'Cancel','Сохранить':'Save','Закрыть':'Close','Готово':'Done','Недавно добавленные':'Recently added','Твоя коллекция. Твоя история.':'Your collection. Your story.','Цифровой архив всего, что связано с игровым железом.':'A digital archive for everything related to gaming hardware.','ВСЕГО ПРЕДМЕТОВ':'TOTAL ITEMS','РАЗДЕЛОВ':'SECTIONS','С ФОТОГРАФИЯМИ':'WITH PHOTOS','СТОИМОСТЬ ПОКУПКИ':'PURCHASE VALUE','Во всех разделах':'Across all sections','Включая пользовательские':'Including custom sections','Визуальный архив':'Visual archive','По заполненным ценам':'Based on entered prices','Предметы этого раздела.':'Items in this section.','Без категории':'Uncategorized','Не указан':'Not specified','Не указана':'Not specified','История покупки, особенности, серийный номер, модификации, ремонт...':'Purchase history, features, serial number, modifications, repairs...'};
+ const enToRu=Object.fromEntries(Object.entries(ruToEn).map(([a,b])=>[b,a]));
+ if(currentLanguage==='en'){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const v=n.nodeValue.trim();if(ruToEn[v])n.nodeValue=n.nodeValue.replace(v,ruToEn[v]);}}else{const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const v=n.nodeValue.trim();if(enToRu[v])n.nodeValue=n.nodeValue.replace(v,enToRu[v]);}}
+ $('settingsBtn').querySelector('.settings-caption').textContent=d.settings;$('settingsBtn').title=d.settings;$('wishlistNav').innerHTML=`<span class="ico">♡</span>${d.wishlist}<span class="count" id="wishlistCount">${items.filter(i=>i.wishlist).length}</span>`;$('backupBtn').textContent='↧ '+d.backup;$('restoreBtn').textContent='↥ '+d.import;$('addFromOverview').textContent='＋ '+d.add;$('manageCats').textContent='⚙ '+d.manage;$('search').placeholder=d.search;const stats=document.querySelectorAll('.stat .label');if(stats.length>=4){stats[0].textContent=d.all.toUpperCase();stats[1].textContent=d.sections.toUpperCase();stats[2].textContent=d.photos.toUpperCase();stats[3].textContent=d.cost.toUpperCase();}if($('wishlistCount'))$('wishlistCount').textContent=items.filter(i=>i.wishlist).length;
+ $('crumb').textContent=currentCat===WISHLIST?d.wishlist:(currentCat?categoryName(currentCat):d.overview);if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();} 
+$('settingsBtn').onclick=()=>openModal('settingsModal');$('languageSelect').onchange=async()=>{await put('appSettings',{key:'language',value:$('languageSelect').value});applyLanguage($('languageSelect').value);toast($('languageSelect').value==='en'?'Language changed':'Язык изменён');};
+$('chooseBackground').onclick=()=>$('backgroundFile').click();$('backgroundFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){rvAlert('Выбери файл изображения.');return;}try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});await put('appSettings',{key:'background',value:data});applyBackground(data);toast('Фоновое изображение сохранено');}catch{rvAlert('Не удалось сохранить изображение.');}e.target.value='';};
+function applyBackground(data){if(data){document.body.style.backgroundImage=`linear-gradient(110deg,#0d1119cc,#0d1119aa),url("${data}")`;document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center';document.body.style.backgroundAttachment='fixed';}else{document.body.style.backgroundImage='';document.body.style.backgroundSize='';document.body.style.backgroundPosition='';document.body.style.backgroundAttachment='';}}
+$('clearBackground').onclick=async()=>{await del('appSettings','background');applyBackground(null);toast('Стандартный фон восстановлен');};
+async function reloadLocalDatabase(){try{if(window.retroVault?.readLocalDatabase){const content=await window.retroVault.readLocalDatabase();loadDictionaryText(content);$('dictionaryStatus').textContent='Локальный TXT-файл загружен';}else{$('dictionaryFile').click();}}catch(e){rvAlert('Не удалось прочитать локальную базу данных.');}}
+async function openLocalDatabase(){if(window.retroVault?.openLocalDatabase){await window.retroVault.openLocalDatabase();}else{$('dictionaryFile').click();}}
+$('openLocalDatabase').onclick=openLocalDatabase;$('openDatabaseFromSettings').onclick=openLocalDatabase;$('reloadLocalDatabase').onclick=reloadLocalDatabase;
+async function loadAppSettings(){try{const lang=await get('appSettings','language');$('languageSelect').value=lang?.value||'ru';applyLanguage($('languageSelect').value);const bg=await get('appSettings','background');if(bg?.value)applyBackground(bg.value);if(window.retroVault?.readLocalDatabase)await reloadLocalDatabase();}catch(e){console.warn('Settings load failed',e);}}
+
+$('backupBtn').onclick=async()=>{const data={app:'RetroVault',version:1,exportedAt:new Date().toISOString(),categories,items};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RetroVault-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена');};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.categories)||!Array.isArray(data.items))throw Error();if(!await rvConfirm('Импорт добавит записи к текущей коллекции. Продолжить?'))return;for(const c of data.categories)await put('categories',c);for(const i of data.items)await put('items',i);await refresh();toast('Импорт завершён');}catch{rvAlert('Не удалось прочитать файл резервной копии RetroVault.');}e.target.value='';};
+// Заставка автоматически исчезает после короткого интро.
+window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>$('introSplash')?.classList.add('hide'),2100));
+(async()=>{try{
+  db=await openDB();
+  categories=await all('categories');
+  if(!categories.length){for(const name of defaults)await put('categories',{id:uid(),name,icon:'▦'});}
+  categories=await all('categories');
+  items=await all('items');
+  // Старые ненужные разделы убираем из меню, но сами записи не удаляем.
+  for(const c of categories.filter(c=>['Документация','Запчасти'].includes(c.name))){
+    for(const item of items.filter(i=>i.categoryId===c.id)){item.categoryId='';await put('items',item);}
+    await del('categories',c.id);
+  }
+  categories=await all('categories');
+  // Раздел кабелей удалён из интерфейса. Старые записи сохраняем в общем разделе «Прочее».
+  const cableCats=categories.filter(c=>['Кабели','Кабели и провода'].includes(c.name));
+  const cableItems=items.filter(i=>cableCats.some(c=>c.id===i.categoryId));
+  let miscCat=categories.find(c=>c.name==='Прочее');
+  if(cableItems.length&&!miscCat){miscCat={id:uid(),name:'Прочее',icon:'▦',sortOrder:categories.length};await put('categories',miscCat);categories.push(miscCat);}
+  for(const item of cableItems){item.categoryId=miscCat.id;await put('items',item);}
+  for(const c of cableCats)await del('categories',c.id);
+  categories=(await all('categories')).sort((a,b)=>(a.sortOrder??9999)-(b.sortOrder??9999));
+  for(let n=0;n<categories.length;n++){if(categories[n].sortOrder==null){categories[n].sortOrder=n;await put('categories',categories[n]);}}
+  await refresh();
+  await loadAppSettings();
+}catch(e){rvAlert('Не удалось открыть локальную базу данных. Попробуй запустить файл в актуальном Edge или Chrome.');console.error(e);}})();
+</script>
+</body></html>

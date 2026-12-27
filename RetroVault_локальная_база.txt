@@ -1,0 +1,45 @@
+# RETROVAULT — ЛОКАЛЬНАЯ БАЗА ДАННЫХ ПОДСКАЗОК
+# Кодировка: UTF-8. Этот файл можно редактировать обычным Блокнотом.
+# Добавляй по одному названию в строку в секции [CONSOLES].
+# В секции [MODELS] формат: Название консоли=модель1;модель2;модель3
+# Название консоли слева от знака = должно совпадать с названием из [CONSOLES].
+# Пустые строки и комментарии, начинающиеся с #, игнорируются.
+
+[CONSOLES]
+Famicom
+Super Nintendo
+Nintendo 64
+GameCube
+Nintendo Switch
+Sega Saturn
+Dreamcast
+PlayStation
+PlayStation 2
+PlayStation 3
+PlayStation 5
+Xbox
+Xbox 360
+Xbox One
+Xbox Series X
+
+[MODELS]
+Famicom=HVC-001;HVC-101
+Super Nintendo=SHVC-001;SNS-001
+Nintendo 64=NUS-001
+GameCube=DOL-001;DOL-101
+Nintendo Switch=HAC-001;HAC-001(-01);HDH-001;HEG-001
+Sega Saturn=HST-3200;HST-3210;HST-3220;MK-80000
+Dreamcast=HKT-3000;HKT-3010;HKT-3020
+PlayStation=SCPH-1000;SCPH-3000;SCPH-5000;SCPH-5500;SCPH-5501;SCPH-5502;SCPH-7000;SCPH-7500;SCPH-9000
+PlayStation 2=SCPH-10000;SCPH-30000;SCPH-39000;SCPH-50000;SCPH-70000;SCPH-75000;SCPH-77000;SCPH-79000;SCPH-90000
+PlayStation 3=CECHA;CECHB;CECHC;CECHE;CECHG;CECHH;CECHL;CECH-2000;CECH-2500;CECH-3000;CECH-4000
+PlayStation 5=CFI-10xx;CFI-11xx;CFI-12xx;CFI-20xx;CFI-70xx
+Xbox=Original Xbox
+Xbox 360=Xenon;Zephyr;Falcon;Jasper;Trinity;Corona
+Xbox One=1540;1681;Xbox One S;Xbox One X
+Xbox Series X=1882
+
+# Пример добавления новой консоли:
+# Atari Jaguar
+# И строка в [MODELS]:
+# Atari Jaguar=JAGUAR-1;JAGUAR-2

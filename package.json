@@ -1,0 +1,59 @@
+{
+  "name": "retrovault",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Локальный каталог коллекции ретро-консолей и игр",
+  "main": "main.cjs",
+  "author": "RetroVault",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "local.retrovault.app",
+    "productName": "RetroVault",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "index.html",
+      "RetroVault_локальная_база.txt",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "RetroVault-${version}-portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RetroVault",
+      "artifactName": "RetroVault-${version}-Setup.exe"
+    }
+  }
+}
