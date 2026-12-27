@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 // Keep all browser storage and editable local data in the user's Windows profile.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.setName('RetroVault');
 app.setPath('userData', path.join(app.getPath('appData'), 'RetroVault'));
 const localDatabasePath = path.join(app.getPath('userData'), 'RetroVault_локальная_база.txt');
