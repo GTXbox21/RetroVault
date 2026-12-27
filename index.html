@@ -137,6 +137,32 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
     <div class="toolbar"><div class="search"><span>⌕</span><input id="search" placeholder="Поиск по названию, модели, описанию..."></div><div class="actions"><button class="btn" id="manageCats">⚙ Настроить библиотеку</button><button class="btn primary" id="addItem">＋ Добавить</button></div></div>
     <div class="grid" id="itemsGrid"></div>
   </section>
+
+  <section id="objectPage" class="object-page" hidden>
+    <div class="object-backbar"><button class="btn" id="objectBackTop">← Назад в библиотеку</button><span class="object-backhint">СТРАНИЦА ОБЪЕКТА</span></div>
+    <div class="object-hero">
+      <div class="object-hero-media"><img id="objectHeroImage" alt="" hidden><div id="objectHeroPlaceholder">▧</div></div>
+      <div class="object-hero-info">
+        <div class="eyebrow" id="objectCategory"></div>
+        <h1 id="objectTitle"></h1>
+        <p id="objectSubtitle" class="sub"></p>
+        <div class="object-hero-actions"><button class="btn primary" id="objectEdit">✎ Редактировать</button><span class="object-condition" id="objectCondition"></span></div>
+      </div>
+    </div>
+    <div class="object-page-grid">
+      <article class="object-article-card">
+        <div class="object-article-head"><div><div class="eyebrow">RETROVAULT WIKI</div><h2>Энциклопедия</h2></div><span id="objectWikiStatus" class="object-wiki-status"></span></div>
+        <iframe id="objectWikiFrame" title="Статья энциклопедии" sandbox="" hidden></iframe>
+        <div id="objectWikiEmpty" class="object-wiki-empty" hidden></div>
+      </article>
+      <aside class="object-sidebar">
+        <div class="object-side-card"><h3>В моей коллекции</h3><div id="objectFacts" class="object-facts"></div><button class="btn primary object-edit-side" id="objectEditSide">✎ Редактировать объект</button></div>
+        <div class="object-side-card"><h3>Мои заметки</h3><div id="objectNotes" class="object-notes"></div></div>
+        <div id="objectGalleryCard" class="object-side-card" hidden><h3>Фотографии экземпляра</h3><div id="objectGallery" class="object-gallery"></div></div>
+      </aside>
+    </div>
+    <div class="object-back-bottom"><button class="btn" id="objectBackBottom">← Назад в библиотеку</button></div>
+  </section>
 </main>
 </div>
 
@@ -157,12 +183,6 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
     </div>
   </form></div>
   <div class="modal-foot"><button class="btn danger" id="deleteItem" style="visibility:hidden">Удалить</button><div style="display:flex;gap:8px"><button class="btn" data-close="itemModal">Отмена</button><button class="btn primary" id="saveItem">Сохранить</button></div></div>
-</div></div>
-
-<div class="modal-back" id="detailModal"><div class="modal">
-  <div class="modal-head"><h2>Карточка предмета</h2><button class="btn ghost" data-close="detailModal">✕</button></div>
-  <div class="modal-content" id="detailContent"></div>
-  <div class="modal-foot"><button class="btn danger" id="detailDelete">Удалить</button><div style="display:flex;gap:8px"><button class="btn" data-close="detailModal">Закрыть</button><button class="btn primary" id="detailEdit">Изменить</button></div></div>
 </div></div>
 
 <div class="modal-back" id="catsModal"><div class="modal" style="max-width:520px">
@@ -396,10 +416,13 @@ function card(i){const img=i.photos?.[0];return `<article class="item" data-item
 function bindCards(root){root.querySelectorAll('[data-item]').forEach(el=>el.onclick=()=>openDetail(el.dataset.item));}
 function renderRecent(){const recent=items.filter(i=>!i.wishlist).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,8);$('recentGrid').innerHTML=recent.length?recent.map(card).join(''):`<div class="empty"><div class="big">▧</div><b>Коллекция пока пуста</b>Добавь первый предмет — и начнём собирать твой цифровой музей.</div>`;bindCards($('recentGrid'));}
 function showView(){
-  $('overview').hidden=!!currentCat;
-  $('categoryView').hidden=!currentCat;
-  $('crumb').textContent=currentCat===WISHLIST?(currentLanguage==='en'?'Wishlist':'Список желаемого'):(currentCat?categoryName(currentCat):(currentLanguage==='en'?'Overview':'Обзор'));
+  $('objectPage').hidden=!objectPageOpen;
+  $('overview').hidden=objectPageOpen||!!currentCat;
+  $('categoryView').hidden=objectPageOpen||!currentCat;
+  const opened=objectPageOpen?items.find(i=>i.id===selectedItem):null;
+  $('crumb').textContent=opened?opened.name:(currentCat===WISHLIST?(currentLanguage==='en'?'Wishlist':'Список желаемого'):(currentCat?categoryName(currentCat):(currentLanguage==='en'?'Overview':'Обзор')));
   renderNav();
+  if(objectPageOpen)return;
   if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();
 }
 function renderCategory(){
@@ -465,7 +488,43 @@ async function openWikiArticle(name,kind){
   if(!article){rvAlert('Статья не найдена. Проверь WIKI_INDEX.txt и папку WIKI.');return;}
   $('wikiTitle').textContent=name+' — Энциклопедия';
   const safeHtml=article.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<base\b[^>]*>/gi,'');
-  const wrapper='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.65 Segoe UI,Arial,sans-serif;color:#202936;max-width:900px;margin:32px auto;padding:0 24px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccd3dc;padding:7px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>'+safeHtml+'</body></html>';
+  const wrapper='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.65 Segoe UI,Arial,sans-serif;color:#202936;max-width:900px;margin:32px auto;padding:0 24px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccd3dc;padding:7px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Полноценная энциклопедическая страница объекта */
+.object-page{padding-bottom:28px}
+.object-backbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;gap:12px}
+.object-backhint{font-size:10px;letter-spacing:1.8px;color:#71849e;font-weight:700}
+.object-hero{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr);gap:28px;align-items:center;margin-bottom:26px}
+.object-hero-media{height:310px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b2939,#101823);color:#71849b;font-size:58px}
+.object-hero-media img{width:100%;height:100%;object-fit:contain;padding:12px}
+.object-hero-info .eyebrow,.object-article-head .eyebrow{font-size:10px;letter-spacing:1.8px;color:#8db7ff;font-weight:750}
+.object-hero-info h1{font-size:clamp(30px,4vw,46px);margin:8px 0}
+.object-hero-info .sub{margin:0 0 18px}
+.object-hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.object-condition{font-size:12px;color:#a8c8ed;background:#22344a;border:1px solid #354d69;padding:6px 10px;border-radius:20px}
+.object-page-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.object-article-card,.object-side-card{background:linear-gradient(150deg,#172333,#121b27);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.object-article-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;border-bottom:1px solid var(--line)}
+.object-article-head h2{font-size:20px;margin:3px 0 0}
+.object-wiki-status{font-size:11px;color:#91a2b9}
+#objectWikiFrame{display:block;width:100%;height:900px;border:0;background:#fff}
+.object-wiki-empty{padding:42px 25px;color:#aebdd0;min-height:220px}
+.object-wiki-empty h3{margin:0 0 8px;color:#e5edf8}
+.object-wiki-empty p{margin:0;line-height:1.65}
+.object-sidebar{display:grid;gap:13px}
+.object-side-card{padding:17px}
+.object-side-card h3{font-size:14px;margin:0 0 13px}
+.object-facts{display:grid;gap:10px}
+.object-fact{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #29384b;padding-bottom:8px;font-size:12px}
+.object-fact:last-child{border-bottom:0;padding-bottom:0}
+.object-fact span{color:#8fa1b8}.object-fact b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.object-edit-side{width:100%;justify-content:center;margin-top:16px}
+.object-notes{font-size:12px;color:#b8c6d8;white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.object-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.object-gallery img{width:100%;height:86px;object-fit:cover;border-radius:8px;border:1px solid #34465d}
+.object-back-bottom{display:flex;justify-content:center;margin:24px 0 8px}
+@media(max-width:900px){.object-page-grid{grid-template-columns:1fr}.object-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.object-side-card:first-child{grid-row:span 2}}
+@media(max-width:650px){.object-hero{grid-template-columns:1fr;gap:17px}.object-hero-media{height:230px}.object-sidebar{grid-template-columns:1fr}.object-side-card:first-child{grid-row:auto}.object-backhint{display:none}#objectWikiFrame{height:760px}}
+</style></head><body>'+safeHtml+'</body></html>';
   $('wikiFrame').srcdoc=wrapper;openModal('wikiModal');
  }catch(e){rvAlert('Не удалось открыть статью: '+(e.message||e));}
 }
@@ -487,11 +546,80 @@ function newItem(){ $('itemForm').reset();$('itemId').value='';editingPhotos=[];
 function editItem(i){$('itemForm').reset();$('itemId').value=i.id;fillCategorySelect(i.categoryId);fillYears();$('fName').value=i.name||'';$('fBrand').value=i.brand||'';$('fModel').value=i.model||'';$('fYear').value=i.year||'';$('fCondition').value=i.condition||'Хорошее';$('fPrice').value=i.price??'';$('fDate').value=i.date||'';$('fNotes').value=i.notes||'';updateCatalogFields();editingPhotos=[...(i.photos||[])];renderPhotoPreview();$('itemModalTitle').textContent='Изменить предмет';$('deleteItem').style.visibility='visible';openModal('itemModal');}
 $('photoInput').onchange=async e=>{for(const file of [...e.target.files]){if(!file.type.startsWith('image/'))continue;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});editingPhotos.push(data);}e.target.value='';renderPhotoPreview();};
 function renderPhotoPreview(){$('photoPreview').innerHTML=editingPhotos.map((p,n)=>`<div class="photo"><img src="${p}"><button type="button" data-photo="${n}">×</button></div>`).join('');$('photoPreview').querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{editingPhotos.splice(+b.dataset.photo,1);renderPhotoPreview();});}
-$('saveItem').onclick=async()=>{const form=$('itemForm');if(!form.reportValidity())return;const id=$('itemId').value||uid();const old=items.find(i=>i.id===id);const obj={id,name:$('fName').value.trim(),categoryId:$('fCategory').value||'',brand:$('fBrand').value.trim(),model:isGamesCategory($('fCategory').value)?(old?.model||''):$('fModel').value.trim(),year:(isGamesCategory($('fCategory').value)||isConsoleCategory($('fCategory').value))?$('fYear').value:'',condition:$('fCondition').value,price:$('fPrice').value,date:$('fDate').value,notes:$('fNotes').value.trim(),photos:editingPhotos,wishlist:currentCat===WISHLIST?true:!!old?.wishlist,sortOrder:old?.sortOrder,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await put('items',obj);closeModal('itemModal');await refresh();toast('Предмет сохранён');};
-async function deleteCurrent(){const id=$('itemId').value||selectedItem;if(!id)return;if(!await rvConfirm('Удалить эту запись из каталога?'))return;await del('items',id);closeModal('itemModal');closeModal('detailModal');await refresh();toast('Запись удалена');}
-$('deleteItem').onclick=deleteCurrent;$('detailDelete').onclick=deleteCurrent;
-function openDetail(id){selectedItem=id;const i=items.find(x=>x.id===id);if(!i)return;const hero=i.photos?.[0];const wikiKind=isGamesCategory(i.categoryId)?'GAMES':'CONSOLES';const wikiFile=parseDatabaseMap(databaseIndex.wiki,wikiKind,i.name);$('detailContent').innerHTML=`<div class="detail-hero"><div class="detail-cover">${hero?`<img src="${hero}">`:'▧'}</div><div class="detail-info"><span class="tag">${i.wishlist?'Список желаемого':esc(categoryName(i.categoryId))}</span><h2 style="margin-top:10px">${esc(i.name)}</h2><p>${esc([i.brand,isConsoleCategory(i.categoryId)?i.model:'',(isGamesCategory(i.categoryId)||isConsoleCategory(i.categoryId))?(i.year?'Год выхода: '+i.year:''):(!isGamesCategory(i.categoryId)?i.model:'')].filter(Boolean).join(' · '))}</p><span class="tag ${i.condition==='Отличное'||i.condition==='Хорошее'?'good':i.condition==='Требует ремонта'?'warn':''}">${esc(i.condition||'Не указано')}</span><div class="detail-lines"><div class="detail-line"><small>ЦЕНА ПОКУПКИ</small><b>${i.price?esc(i.price):'—'}</b></div><div class="detail-line"><small>ДАТА ПОКУПКИ</small><b>${esc(i.date||'—')}</b></div><div class="detail-line"><small>ФОТОГРАФИЙ</small><b>${i.photos?.length||0}</b></div></div></div></div>${i.photos?.length>1?`<div class="photos" style="margin-top:16px">${i.photos.slice(1).map(p=>`<div class="photo" style="width:100px;height:82px"><img src="${p}"></div>`).join('')}</div>`:''}<div style="margin-top:20px"><div class="side-label" style="padding:0;margin-bottom:7px">ОПИСАНИЕ И ЗАМЕТКИ</div><div style="white-space:pre-wrap;color:#c1ccda;background:#101824;padding:13px;border-radius:10px;min-height:55px">${esc(i.notes||'Нет заметок')}</div></div>${wikiFile?`<button class="btn detail-wiki-button" id="openItemWiki">📖 Открыть энциклопедию</button>`:''}`;if(wikiFile){$('openItemWiki').onclick=()=>openWikiArticle(i.name,wikiKind);}openModal('detailModal');}
-$('detailEdit').onclick=()=>{const i=items.find(x=>x.id===selectedItem);closeModal('detailModal');if(i)editItem(i);};
+$('saveItem').onclick=async()=>{const form=$('itemForm');if(!form.reportValidity())return;const id=$('itemId').value||uid();const old=items.find(i=>i.id===id);const obj={id,name:$('fName').value.trim(),categoryId:$('fCategory').value||'',brand:$('fBrand').value.trim(),model:isGamesCategory($('fCategory').value)?(old?.model||''):$('fModel').value.trim(),year:(isGamesCategory($('fCategory').value)||isConsoleCategory($('fCategory').value))?$('fYear').value:'',condition:$('fCondition').value,price:$('fPrice').value,date:$('fDate').value,notes:$('fNotes').value.trim(),photos:editingPhotos,wishlist:currentCat===WISHLIST?true:!!old?.wishlist,sortOrder:old?.sortOrder,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await put('items',obj);closeModal('itemModal');await refresh();if(objectPageOpen)await openDetail(id);toast('Предмет сохранён');};
+
+let objectPageOpen=false,objectPageScrollY=0,objectPageRequest=0;
+function backToLibrary(){
+ objectPageOpen=false;$('objectPage').hidden=true;showView();
+ window.scrollTo(0,objectPageScrollY);
+}
+async function deleteCurrent(){
+ const id=$('itemId').value||selectedItem;if(!id)return;
+ if(!await rvConfirm('Удалить эту запись из каталога?'))return;
+ await del('items',id);closeModal('itemModal');await refresh();
+ if(objectPageOpen)backToLibrary();
+ toast('Запись удалена');
+}
+$('deleteItem').onclick=deleteCurrent;
+function wikiDocument(article){
+ let clean=String(article||'').replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi,'').replace(/<base\\b[^>]*>/gi,'').replace(/<meta[^>]+http-equiv=["']?refresh["']?[^>]*>/gi,'');
+ const styles=(clean.match(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi)||[]).join('\\n');
+ const body=clean.match(/<body\\b[^>]*>([\\s\\S]*?)<\\/body\\s*>/i);
+ const content=body?body[1]:clean.replace(/<!doctype[^>]*>/gi,'').replace(/<\\/?html\\b[^>]*>/gi,'').replace(/<head\\b[^>]*>[\\s\\S]*?<\\/head\\s*>/gi,'');
+ return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.7 Segoe UI,Arial,sans-serif;color:#202936;max-width:920px;margin:30px auto;padding:0 28px 45px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%;width:auto}td,th{border:1px solid #ccd3dc;padding:8px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}blockquote{border-left:3px solid #9ab5d8;padding-left:14px;color:#536477}</style>'+styles+'</head><body>'+content+'</body></html>';
+}
+async function openDetail(id){
+ selectedItem=id;const i=items.find(x=>x.id===id);if(!i)return;
+ const request=++objectPageRequest;
+ if(!objectPageOpen)objectPageScrollY=window.scrollY;
+ objectPageOpen=true;$('overview').hidden=true;$('categoryView').hidden=true;$('objectPage').hidden=false;
+ $('crumb').textContent=i.name;
+ $('objectCategory').textContent=i.wishlist?'Список желаемого':categoryName(i.categoryId);
+ $('objectTitle').textContent=i.name;
+ $('objectSubtitle').textContent=[i.brand,isConsoleCategory(i.categoryId)?i.model:'',(isGamesCategory(i.categoryId)||isConsoleCategory(i.categoryId))?(i.year?'Год выхода: '+i.year:''):(!isGamesCategory(i.categoryId)?i.model:'')].filter(Boolean).join(' · ')||'Энциклопедическая страница объекта';
+ $('objectCondition').textContent=i.condition||'Состояние не указано';
+ const hero=$('objectHeroImage'),placeholder=$('objectHeroPlaceholder');
+ let heroSrc=i.photos?.[0]||'';
+ const wikiKind=isGamesCategory(i.categoryId)?'GAMES':'CONSOLES';
+ if(!heroSrc&&window.retroVault?.readDatabaseImage){
+  const imageFile=parseDatabaseMap(databaseIndex.tags,wikiKind,i.name);
+  if(imageFile){try{heroSrc=await window.retroVault.readDatabaseImage({kind:wikiKind,filename:imageFile})||'';}catch{}}
+ }
+ if(request!==objectPageRequest)return;
+ if(heroSrc){hero.src=heroSrc;hero.hidden=false;placeholder.hidden=true;}
+ else{hero.removeAttribute('src');hero.hidden=true;placeholder.hidden=false;}
+ const wikiFile=parseDatabaseMap(databaseIndex.wiki,wikiKind,i.name);
+ const frame=$('objectWikiFrame'),empty=$('objectWikiEmpty'),status=$('objectWikiStatus');
+ frame.hidden=true;frame.removeAttribute('srcdoc');empty.hidden=false;
+ if(wikiFile&&window.retroVault?.readWikiArticle){
+  status.textContent='Загружаю статью…';
+  try{
+   const article=await window.retroVault.readWikiArticle(wikiFile);
+   if(request!==objectPageRequest)return;
+   if(article){frame.srcdoc=wikiDocument(article);frame.hidden=false;empty.hidden=true;status.textContent='Локальная статья из WIKI';}
+   else{status.textContent='Статья не найдена';empty.innerHTML='<h3>Статья пока недоступна</h3><p>Проверь имя файла в WIKI_INDEX.txt и наличие HTML-файла в папке WIKI.</p>';}
+  }catch(e){status.textContent='Ошибка чтения статьи';empty.innerHTML='<h3>Не удалось загрузить статью</h3><p>'+esc(e.message||e)+'</p>';}
+ }else{
+  status.textContent='Статья не добавлена';
+  empty.innerHTML='<h3>Для этого объекта пока нет статьи</h3><p>Страница объекта уже готова. Добавь HTML-статью в папку WIKI и пропиши соответствие в WIKI_INDEX.txt — она появится здесь автоматически.</p>';
+ }
+ $('objectFacts').innerHTML=[
+  ['Раздел',i.wishlist?'Список желаемого':categoryName(i.categoryId)],
+  ['Производитель',i.brand||'—'],
+  ['Модель',i.model||'—'],
+  ['Год выпуска',i.year||'—'],
+  ['Состояние',i.condition||'—'],
+  ['Цена покупки',i.price||'—'],
+  ['Дата покупки',i.date||'—'],
+  ['Фотографий',String(i.photos?.length||0)]
+ ].map(([label,value])=>'<div class="object-fact"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
+ $('objectNotes').textContent=i.notes||'Личных заметок пока нет.';
+ const gallery=$('objectGalleryCard');
+ if(i.photos?.length>1){$('objectGallery').innerHTML=i.photos.slice(1).map(p=>'<img src="'+p+'" alt="">').join('');gallery.hidden=false;}else{gallery.hidden=true;$('objectGallery').innerHTML='';}
+ $('objectEdit').onclick=$('objectEditSide').onclick=()=>{const current=items.find(x=>x.id===selectedItem);if(current)editItem(current);};
+ window.scrollTo(0,0);
+}
+$('objectBackTop').onclick=backToLibrary;$('objectBackBottom').onclick=backToLibrary;
 $('search').oninput=()=>{if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();};
 $('manageCats').onclick=()=>{renderCats();openModal('catsModal')};
 function renderCats(){$('catList').innerHTML=categories.map(c=>`<div class="cat-sort-row" draggable="true" data-cat-sort="${c.id}" style="display:flex;gap:8px;align-items:center;background:#101824;border:1px solid #29384b;padding:9px;border-radius:9px"><span style="color:#71839b">⠿</span><span style="flex:1">▦ ${esc(c.name)} <small style="color:#8495ab">(${items.filter(i=>i.categoryId===c.id).length})</small></span><button type="button" class="btn" data-rename="${c.id}">Переименовать</button><button type="button" class="btn danger" data-catdel="${c.id}">×</button></div>`).join('');$('catList').querySelectorAll('[data-cat-sort]').forEach(bindCategoryDrag);$('catList').querySelectorAll('[data-rename]').forEach(b=>b.onclick=async()=>{const c=categories.find(x=>x.id===b.dataset.rename);if(!c)return;const n=await rvPrompt('Укажи новое название раздела:',c.name);if(typeof n==='string'&&n.trim()){c.name=n.trim();await put('categories',c);await refresh();renderCats();$('newCatName').focus();}});$('catList').querySelectorAll('[data-catdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.catdel;const linked=items.filter(x=>x.categoryId===id);if(!await rvConfirm(`Удалить раздел и все его предметы (${linked.length})? Это действие нельзя отменить.`))return;for(const i of linked)await del('items',i.id);await del('categories',id);if(currentCat===id)currentCat=null;await refresh();renderCats();$('newCatName').focus();});}
