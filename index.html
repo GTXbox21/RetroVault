@@ -47,6 +47,15 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 .bg-editor-hint{font-size:11px;color:var(--muted);margin:10px 0 0}
 #backgroundEditorModal .modal-content{padding:18px 22px}
 @media(max-width:600px){.bg-editor-stage{min-height:180px}.bg-editor-toolbar{align-items:stretch}.bg-zoom{min-width:100%}}
+
+.custom-bg-layer .bg-slide-image{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;object-fit:contain}
+.custom-bg-layer .bg-slide-image.active{opacity:1}
+.background-collection-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px;border:1px solid #344256;border-radius:12px;background:#101824}
+.background-collection-thumb{width:92px;height:58px;object-fit:contain;background:#0b111a;border-radius:7px}
+.background-collection-name{font-size:13px;overflow-wrap:anywhere;color:#dce7f5}
+.background-collection-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.background-collection-row{grid-template-columns:72px minmax(0,1fr)}.background-collection-thumb{width:72px;height:52px}.background-collection-actions{grid-column:1/-1;justify-content:flex-start}}
+
 /* Нижний музыкальный док */
 .music-player{position:fixed;z-index:8;left:250px;right:0;bottom:0;min-height:88px;
   display:grid;grid-template-columns:minmax(180px,1.1fr) auto minmax(180px,1fr);
@@ -289,7 +298,25 @@ main.main#mainContent{width:auto;max-width:none;margin:0;justify-self:stretch;mi
   <div class="modal-foot"><span class="settings-note">Локальная статья RetroVault</span><button class="btn" data-close="wikiModal">Закрыть</button></div>
 </div></div>
 
-<div id="customBackgroundLayer" class="custom-bg-layer" hidden><img id="customBackgroundImage" alt=""></div>
+<div id="customBackgroundLayer" class="custom-bg-layer" hidden><img id="customBackgroundImage" class="bg-slide-image active" alt=""><img id="customBackgroundImageAlt" class="bg-slide-image" alt=""></div>
+
+<div class="modal-back" id="backgroundCollectionModal"><div class="modal" style="max-width:760px">
+  <div class="modal-head"><h2>Коллекция фонов</h2><button class="btn ghost" data-close="backgroundCollectionModal">✕</button></div>
+  <div class="modal-content">
+    <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      <button class="btn primary" id="addBackgrounds">＋ Добавить изображения</button>
+      <input id="backgroundCollectionFiles" type="file" accept="image/*" multiple hidden>
+      <button class="btn" id="backgroundSlideshowToggle">▶ Запустить смену</button>
+      <button class="btn" id="backgroundSlideshowNext">Следующий фон →</button>
+    </div>
+    <div class="field" style="max-width:260px;margin-bottom:14px"><label>ИНТЕРВАЛ СМЕНЫ</label><select class="settings-select" id="backgroundSlideshowInterval"><option value="1">Каждую минуту</option><option value="5" selected>Каждые 5 минут</option><option value="10">Каждые 10 минут</option><option value="15">Каждые 15 минут</option><option value="30">Каждые 30 минут</option><option value="60">Каждый час</option></select></div>
+    <label style="display:flex;align-items:center;gap:9px;margin:0 0 15px;color:#c5d3e5"><input type="checkbox" id="backgroundSlideshowRandom"> Случайный порядок</label>
+    <div id="backgroundCollectionList" style="display:grid;gap:9px"></div>
+    <p class="settings-note" id="backgroundCollectionHint">Добавь несколько изображений. Для каждого можно отдельно настроить кадрирование. Смена сопровождается плавным переходом.</p>
+  </div>
+  <div class="modal-foot"><span></span><button class="btn" data-close="backgroundCollectionModal">Готово</button></div>
+</div></div>
+
 <div class="modal-back" id="backgroundEditorModal"><div class="modal">
   <div class="modal-head"><h2>Настройка фонового изображения</h2><button class="btn ghost" data-close="backgroundEditorModal">✕</button></div>
   <div class="modal-content">
@@ -740,7 +767,8 @@ function setBackgroundTransformVars(element,transform){
 function applyBackground(data,transform=backgroundTransform){
  savedBackground=data||null;
  backgroundTransform={x:Number(transform?.x)||0,y:Number(transform?.y)||0,scale:Math.min(2.5,Math.max(.5,Number(transform?.scale)||1))};
- const layer=$('customBackgroundLayer'),img=$('customBackgroundImage');
+ const layer=$('customBackgroundLayer'),img=$('customBackgroundImage'),alt=$('customBackgroundImageAlt');
+ img.classList.add('active');alt.classList.remove('active');alt.removeAttribute('src');
  if(data){img.src=data;setBackgroundTransformVars(img,backgroundTransform);layer.hidden=false;}
  else{img.removeAttribute('src');layer.hidden=true;}
  $('editBackground').disabled=!data;
@@ -752,14 +780,15 @@ function renderBackgroundEditor(){
  $('backgroundZoom').value=draftTransform.scale;
  $('backgroundZoomValue').textContent=Math.round(draftTransform.scale*100)+'%';
 }
-function openBackgroundEditor(data=savedBackground,transform=backgroundTransform){
+function openBackgroundEditor(data=savedBackground,transform=backgroundTransform,targetId=null){
  if(!data)return;
+ backgroundEditorTargetId=targetId;
  draftBackground=data;
  draftTransform={...transform};
  renderBackgroundEditor();
  $('backgroundEditorModal').classList.add('show');
 }
-function closeBackgroundEditor(){ $('backgroundEditorModal').classList.remove('show'); backgroundDrag=null; $('backgroundEditorStage').classList.remove('dragging'); }
+function closeBackgroundEditor(){ $('backgroundEditorModal').classList.remove('show'); backgroundDrag=null; $('backgroundEditorStage').classList.remove('dragging'); backgroundEditorTargetId=null; }
 $('chooseBackground').onclick=()=>$('backgroundFile').click();
 $('editBackground').onclick=()=>openBackgroundEditor();
 $('backgroundFile').onchange=async e=>{
@@ -807,16 +836,87 @@ $('backgroundReset').onclick=()=>{
  renderBackgroundEditor();
 };
 $('backgroundCancel').onclick=closeBackgroundEditor;
+let backgroundEditorTargetId=null;
 $('backgroundSave').onclick=async()=>{
  if(!draftBackground)return;
  try{
-  await put('appSettings',{key:'background',value:draftBackground});
-  await put('appSettings',{key:'backgroundTransform',value:draftTransform});
-  applyBackground(draftBackground,draftTransform);
-  closeBackgroundEditor();
-  toast('Фон сохранён');
+  if(backgroundEditorTargetId){
+   const item=backgroundCollection.find(x=>x.id===backgroundEditorTargetId);
+   if(item){item.data=draftBackground;item.transform={...draftTransform};await saveBackgroundCollection();renderBackgroundCollection();if(slideshowEnabled&&backgroundCollection.length)showBackgroundSlide(backgroundCollection.findIndex(x=>x.id===item.id),true);}
+   backgroundEditorTargetId=null;closeBackgroundEditor();toast('Кадрирование сохранено');
+  }else{
+   await put('appSettings',{key:'background',value:draftBackground});
+   await put('appSettings',{key:'backgroundTransform',value:draftTransform});
+   applyBackground(draftBackground,draftTransform);
+   closeBackgroundEditor();toast('Фон сохранён');
+  }
  }catch(e){rvAlert('Не удалось сохранить фон. Проверь свободное место на диске.');}
 };
+
+let backgroundCollection=[];
+let slideshowEnabled=false,slideshowIndex=0,slideshowTimer=null,slideshowLayerIndex=0;
+async function saveBackgroundCollection(){await put('appSettings',{key:'backgroundCollection',value:{images:backgroundCollection,interval:Number($('backgroundSlideshowInterval').value)||5,random:$('backgroundSlideshowRandom').checked,enabled:slideshowEnabled}});}
+function renderBackgroundCollection(){
+ const list=$('backgroundCollectionList');
+ if(!backgroundCollection.length){list.innerHTML='<div class="empty" style="padding:24px">Пока нет изображений. Добавь несколько фонов.</div>';return;}
+ list.innerHTML=backgroundCollection.map((item,index)=>'<div class="background-collection-row"><img class="background-collection-thumb" src="'+item.data+'" alt=""><div><div class="background-collection-name">'+esc(item.name||('Фон '+(index+1)))+'</div><div class="settings-note">'+(slideshowEnabled&&index===slideshowIndex?'Сейчас отображается':'Фон '+(index+1))+'</div></div><div class="background-collection-actions"><button class="btn" data-bg-edit="'+item.id+'">Кадрирование</button><button class="btn danger" data-bg-delete="'+item.id+'">Удалить</button></div></div>').join('');
+ list.querySelectorAll('[data-bg-edit]').forEach(btn=>btn.onclick=()=>{const item=backgroundCollection.find(x=>x.id===btn.dataset.bgEdit);if(item){backgroundEditorTargetId=item.id;openBackgroundEditor(item.data,item.transform||{x:0,y:0,scale:1},item.id);}});
+ list.querySelectorAll('[data-bg-delete]').forEach(btn=>btn.onclick=async()=>{const index=backgroundCollection.findIndex(x=>x.id===btn.dataset.bgDelete);if(index<0)return;backgroundCollection.splice(index,1);if(slideshowIndex>=backgroundCollection.length)slideshowIndex=0;await saveBackgroundCollection();renderBackgroundCollection();if(!backgroundCollection.length){stopBackgroundSlideshow(false);applyBackground(savedBackground,backgroundTransform);}else if(slideshowEnabled)showBackgroundSlide(slideshowIndex,true);});
+}
+function showBackgroundSlide(index,immediate=false){
+ if(!backgroundCollection.length)return;
+ slideshowIndex=(index+backgroundCollection.length)%backgroundCollection.length;
+ const item=backgroundCollection[slideshowIndex],layer=$('customBackgroundLayer');
+ const current=slideshowLayerIndex===0?$('customBackgroundImage'):$('customBackgroundImageAlt');
+ const next=slideshowLayerIndex===0?$('customBackgroundImageAlt'):$('customBackgroundImage');
+ next.src=item.data;setBackgroundTransformVars(next,item.transform||{x:0,y:0,scale:1});
+ next.classList.remove('active');current.classList.remove('active');layer.hidden=false;
+ if(immediate){next.classList.add('active');current.removeAttribute('src');}
+ else requestAnimationFrame(()=>next.classList.add('active'));
+ slideshowLayerIndex=1-slideshowLayerIndex;
+ $('editBackground').disabled=false;
+ renderBackgroundCollection();
+}
+function nextBackgroundSlide(){
+ if(backgroundCollection.length<2){if(backgroundCollection.length===1)showBackgroundSlide(0);return;}
+ let next=slideshowIndex;
+ if($('backgroundSlideshowRandom').checked){while(next===slideshowIndex)next=Math.floor(Math.random()*backgroundCollection.length);}
+ else next=(slideshowIndex+1)%backgroundCollection.length;
+ showBackgroundSlide(next);
+}
+async function startBackgroundSlideshow(){
+ if(!backgroundCollection.length){toast('Сначала добавь изображения в коллекцию');return;}
+ slideshowEnabled=true;await saveBackgroundCollection();$('backgroundSlideshowToggle').textContent='Ⅱ Приостановить смену';
+ showBackgroundSlide(slideshowIndex,true);
+ clearInterval(slideshowTimer);
+ slideshowTimer=setInterval(nextBackgroundSlide,(Number($('backgroundSlideshowInterval').value)||5)*60000);
+}
+async function stopBackgroundSlideshow(persist=true){
+ slideshowEnabled=false;clearInterval(slideshowTimer);slideshowTimer=null;
+ if($('backgroundSlideshowToggle'))$('backgroundSlideshowToggle').textContent='▶ Запустить смену';
+ if(persist)await saveBackgroundCollection();
+}
+$('manageBackgrounds').onclick=async()=>{
+ $('backgroundCollectionModal').classList.add('show');
+ const saved=await get('appSettings','backgroundCollection');
+ if(saved?.value){backgroundCollection=Array.isArray(saved.value.images)?saved.value.images:[];$('backgroundSlideshowInterval').value=String(saved.value.interval||5);$('backgroundSlideshowRandom').checked=!!saved.value.random;slideshowEnabled=!!saved.value.enabled;}
+ renderBackgroundCollection();
+ $('backgroundSlideshowToggle').textContent=slideshowEnabled?'Ⅱ Приостановить смену':'▶ Запустить смену';
+};
+$('addBackgrounds').onclick=()=>$('backgroundCollectionFiles').click();
+$('backgroundCollectionFiles').onchange=async e=>{
+ const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/'));
+ for(const file of files){
+  try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});backgroundCollection.push({id:uid(),name:file.name,data,transform:{x:0,y:0,scale:1}});}
+  catch{rvAlert('Не удалось загрузить изображение '+file.name);}
+ }
+ e.target.value='';try{await saveBackgroundCollection();renderBackgroundCollection();if(backgroundCollection.length===files.length&&backgroundCollection.length)showBackgroundSlide(0,true);}catch{rvAlert('Не удалось сохранить коллекцию фонов. Возможно, изображения слишком большие для доступного места в базе настроек.');}
+};
+$('backgroundSlideshowToggle').onclick=async()=>{if(slideshowEnabled)await stopBackgroundSlideshow();else await startBackgroundSlideshow();};
+$('backgroundSlideshowNext').onclick=()=>nextBackgroundSlide();
+$('backgroundSlideshowInterval').onchange=async()=>{await saveBackgroundCollection();if(slideshowEnabled){clearInterval(slideshowTimer);slideshowTimer=setInterval(nextBackgroundSlide,(Number($('backgroundSlideshowInterval').value)||5)*60000);}};
+$('backgroundSlideshowRandom').onchange=saveBackgroundCollection;
+
 $('clearBackground').onclick=async()=>{
  await del('appSettings','background');
  await del('appSettings','backgroundTransform');
@@ -832,7 +932,7 @@ async function chooseStoragePath(kind){try{const r=await window.retroVault.choos
 $('chooseUserDataPath').onclick=()=>chooseStoragePath('userData');$('chooseCachePath').onclick=()=>chooseStoragePath('cache');$('chooseDatabasePath').onclick=()=>chooseStoragePath('database');
 async function openLocalDatabase(){if(window.retroVault?.openLocalDatabase){await window.retroVault.openLocalDatabase();}else{$('dictionaryFile').click();}}
 $('openLocalDatabase').onclick=openLocalDatabase;$('openDatabaseFromSettings').onclick=openLocalDatabase;$('reloadLocalDatabase').onclick=reloadLocalDatabase;
-async function loadAppSettings(){try{const lang=await get('appSettings','language');$('languageSelect').value=lang?.value||'ru';applyLanguage($('languageSelect').value);const bg=await get('appSettings','background');const transform=await get('appSettings','backgroundTransform');if(bg?.value)applyBackground(bg.value,transform?.value||{x:0,y:0,scale:1});if(window.retroVault?.readLocalDatabase)await reloadLocalDatabase();await refreshDatabaseSystem();}catch(e){console.warn('Settings load failed',e);}}
+async function loadAppSettings(){try{const lang=await get('appSettings','language');$('languageSelect').value=lang?.value||'ru';applyLanguage($('languageSelect').value);const bg=await get('appSettings','background');const transform=await get('appSettings','backgroundTransform');if(bg?.value)applyBackground(bg.value,transform?.value||{x:0,y:0,scale:1});const collection=await get('appSettings','backgroundCollection');if(collection?.value){backgroundCollection=Array.isArray(collection.value.images)?collection.value.images:[];$('backgroundSlideshowInterval').value=String(collection.value.interval||5);$('backgroundSlideshowRandom').checked=!!collection.value.random;if(collection.value.enabled&&backgroundCollection.length){slideshowEnabled=true;slideshowIndex=0;startBackgroundSlideshow();}}if(window.retroVault?.readLocalDatabase)await reloadLocalDatabase();await refreshDatabaseSystem();}catch(e){console.warn('Settings load failed',e);}}
 
 $('backupBtn').onclick=async()=>{const data={app:'RetroVault',version:1,exportedAt:new Date().toISOString(),categories,items};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RetroVault-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена');};
 $('restoreBtn').onclick=()=>$('restoreFile').click();
