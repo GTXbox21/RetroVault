@@ -48,8 +48,9 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 #backgroundEditorModal .modal-content{padding:18px 22px}
 @media(max-width:600px){.bg-editor-stage{min-height:180px}.bg-editor-toolbar{align-items:stretch}.bg-zoom{min-width:100%}}
 
-.custom-bg-layer .bg-slide-image{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;object-fit:contain}
+.custom-bg-layer .bg-slide-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;opacity:0;transition:opacity 1.5s ease;object-fit:contain;backface-visibility:hidden}
 .custom-bg-layer .bg-slide-image.active{opacity:1}
+.custom-bg-layer{isolation:isolate;contain:paint}
 
 #backgroundCollectionModal .field .settings-select{width:100%;min-width:0;max-width:100%;flex:0 0 42px;height:42px;min-height:42px;padding-top:8px;padding-bottom:8px;}
 .background-collection-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px;border:1px solid #344256;border-radius:12px;background:#101824}
@@ -872,11 +873,20 @@ function showBackgroundSlide(index,immediate=false){
  const item=backgroundCollection[slideshowIndex],layer=$('customBackgroundLayer');
  const current=slideshowLayerIndex===0?$('customBackgroundImage'):$('customBackgroundImageAlt');
  const next=slideshowLayerIndex===0?$('customBackgroundImageAlt'):$('customBackgroundImage');
- next.src=item.data;setBackgroundTransformVars(next,item.transform||{x:0,y:0,scale:1});
- next.classList.remove('active');current.classList.remove('active');layer.hidden=false;
- if(immediate){next.classList.add('active');current.removeAttribute('src');}
- else requestAnimationFrame(()=>next.classList.add('active'));
- slideshowLayerIndex=1-slideshowLayerIndex;
+ const other=slideshowLayerIndex===0?$('customBackgroundImage'):$('customBackgroundImageAlt');
+ next.classList.remove('active');next.removeAttribute('src');next.src=item.data;
+ setBackgroundTransformVars(next,item.transform||{x:0,y:0,scale:1});
+ layer.hidden=false;
+ if(immediate){
+  current.classList.remove('active');current.removeAttribute('src');
+  other.classList.remove('active');other.removeAttribute('src');
+  next.style.zIndex='2';other.style.zIndex='1';next.classList.add('active');
+ }else{
+  next.style.zIndex='2';current.style.zIndex='1';
+  requestAnimationFrame(()=>{next.classList.add('active');current.classList.remove('active');});
+  window.setTimeout(()=>{if(!current.classList.contains('active')){current.removeAttribute('src');current.style.zIndex='0';}},1600);
+ }
+ slideshowLayerIndex=slideshowLayerIndex===0?1:0;
  $('editBackground').disabled=false;
  renderBackgroundCollection();
 }
