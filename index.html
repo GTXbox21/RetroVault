@@ -553,7 +553,45 @@ $('backupBtn').onclick=async()=>{const data={app:'RetroVault',version:1,exported
 $('restoreBtn').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.categories)||!Array.isArray(data.items))throw Error();if(!await rvConfirm('Импорт добавит записи к текущей коллекции. Продолжить?'))return;for(const c of data.categories)await put('categories',c);for(const i of data.items)await put('items',i);await refresh();toast('Импорт завершён');}catch{rvAlert('Не удалось прочитать файл резервной копии RetroVault.');}e.target.value='';};
 // Заставка автоматически исчезает после короткого интро.
-window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>$('introSplash')?.classList.add('hide'),2100));
+// Чистая атмосферная звуковая заставка Console Era (синтезируется Web Audio, без внешних файлов).
+function playIntroSound(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  const ctx=new AudioCtx();
+  const master=ctx.createGain();
+  master.gain.setValueAtTime(0.0001,ctx.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.72,ctx.currentTime+0.12);
+  master.connect(ctx.destination);
+  const now=ctx.currentTime;
+  function tone(freq,start,duration,volume,decay=1.5){
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(freq,now+start);
+   gain.gain.setValueAtTime(0.0001,now+start);
+   gain.gain.linearRampToValueAtTime(volume,now+start+0.035);
+   gain.gain.setTargetAtTime(0.0001,now+start+0.035,decay);
+   osc.connect(gain);gain.connect(master);
+   osc.start(now+start);osc.stop(now+start+duration);
+  }
+  // Низкий мягкий стартовый гул.
+  tone(55,0,3.8,0.12,2.1);tone(82.41,0.08,3.4,0.035,1.9);
+  // Стеклянные переливы.
+  tone(523.25,0.55,1.25,0.12,0.42);
+  tone(783.99,1.00,1.30,0.095,0.45);
+  tone(1046.5,1.48,1.20,0.065,0.42);
+  tone(659.25,1.86,1.35,0.075,0.48);
+  // Тёплый финальный аккорд.
+  tone(261.63,2.42,1.7,0.12,0.55);
+  tone(329.63,2.42,1.7,0.095,0.55);
+  tone(392.00,2.42,1.7,0.085,0.55);
+  tone(523.25,2.42,1.65,0.045,0.55);
+  setTimeout(()=>ctx.close().catch(()=>{}),5000);
+ }catch(e){console.warn('Intro audio unavailable',e);}
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ setTimeout(playIntroSound,120);
+ setTimeout(()=>$('introSplash')?.classList.add('hide'),4300);
+});
 (async()=>{try{
   db=await openDB();
   categories=await all('categories');
