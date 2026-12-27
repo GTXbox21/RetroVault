@@ -33,11 +33,11 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 /* Редактор пользовательского фона */
 .custom-bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .custom-bg-layer:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0d1119cc,#0d1119aa)}
-.custom-bg-layer img{width:100%;height:100%;object-fit:cover;transform:translate(var(--bg-x,0%),var(--bg-y,0%)) scale(var(--bg-scale,1));transform-origin:center;will-change:transform}
+.custom-bg-layer img{width:100%;height:100%;object-fit:contain;transform:translate(var(--bg-x,0%),var(--bg-y,0%)) scale(var(--bg-scale,1));transform-origin:center;will-change:transform}
 #backgroundEditorModal .modal{width:min(980px,100%);max-height:94vh}
 .bg-editor-stage{position:relative;width:100%;aspect-ratio:16/10;min-height:220px;max-height:58vh;overflow:hidden;border:1px solid #405675;border-radius:13px;background:repeating-conic-gradient(#1b2635 0% 25%,#131c29 0% 50%) 50%/22px 22px;cursor:grab;touch-action:none;user-select:none}
 .bg-editor-stage.dragging{cursor:grabbing}
-.bg-editor-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate(var(--bg-x,0%),var(--bg-y,0%)) scale(var(--bg-scale,1));transform-origin:center;pointer-events:none}
+.bg-editor-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translate(var(--bg-x,0%),var(--bg-y,0%)) scale(var(--bg-scale,1));transform-origin:center;pointer-events:none}
 .bg-editor-stage:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff20;border-radius:12px;box-shadow:inset 0 0 0 1px #0003}
 .bg-editor-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
 .bg-zoom{display:flex;align-items:center;gap:10px;flex:1;min-width:220px;background:#101824;border:1px solid #29384b;padding:8px 11px;border-radius:10px}
