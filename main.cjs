@@ -5,7 +5,12 @@ const fs = require('fs');
 // Keep all browser storage and editable local data in the user's Windows profile.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.setName('RetroVault');
-app.setPath('userData', path.join(app.getPath('appData'), 'RetroVault'));
+const appDataRoot=path.join(app.getPath('appData'),'RetroVault');
+const storageConfigPath=path.join(appDataRoot,'StoragePaths.json');
+let storagePaths={};
+try{storagePaths=JSON.parse(fs.readFileSync(storageConfigPath,'utf8'));}catch{}
+app.setPath('userData',storagePaths.userData||appDataRoot);
+app.setPath('cache',storagePaths.cache||path.join(appDataRoot,'Cache'));
 const localDatabasePath = path.join(app.getPath('userData'), 'RetroVault_локальная_база.txt');
 const databaseConfigPath = path.join(app.getPath('userData'), 'Database', 'CONFIG.txt');
 const defaultDatabaseDir = path.join(app.getPath('userData'), 'Database');
@@ -46,6 +51,35 @@ ipcMain.handle('retrovault:wiki-article',async(_event,filename)=>{
  const p=await getDatabasePaths();if(typeof filename!=='string'||filename!==path.basename(filename))return null;
  const file=path.join(p.wiki,filename);if(!/\.(html?|xhtml|pdf)$/i.test(filename))return null;
  try{if(path.extname(filename).toLowerCase()==='.pdf'){const data=await fs.promises.readFile(file);return {type:'pdf',dataUrl:'data:application/pdf;base64,'+data.toString('base64')};}return {type:'html',content:await fs.promises.readFile(file,'utf8')};}catch{return null;}
+});
+function pathsOverlap(a,b){const x=path.resolve(a),y=path.resolve(b);return x===y||x.startsWith(y+path.sep)||y.startsWith(x+path.sep);}
+async function copyFolderContents(source,destination){await fs.promises.mkdir(destination,{recursive:true});const entries=await fs.promises.readdir(destination);if(entries.length)throw new Error('Выбранная папка не пуста. Выбери пустую папку, чтобы избежать перезаписи файлов.');for(const entry of await fs.promises.readdir(source))await fs.promises.cp(path.join(source,entry),path.join(destination,entry),{recursive:true,errorOnExist:true,force:false});}
+ipcMain.handle('retrovault:storage-info',async()=>{const p=await getDatabasePaths();return {userData:app.getPath('userData'),cache:app.getPath('cache'),database:p.root};});
+ipcMain.handle('retrovault:choose-storage-path',async(_event,kind)=>{
+ if(!['userData','cache','database'].includes(kind))throw new Error('Неизвестный тип хранилища');
+ const result=await dialog.showOpenDialog({title:kind==='userData'?'Папка данных и настроек RetroVault':kind==='cache'?'Папка кэша RetroVault':'Папка базы данных RetroVault',properties:['openDirectory','createDirectory']});
+ if(result.canceled||!result.filePaths[0])return {canceled:true};
+ const destination=path.resolve(result.filePaths[0]);
+ if(kind==='userData'){
+  const source=app.getPath('userData');if(path.resolve(source)===destination)return {unchanged:true};
+  if(pathsOverlap(source,destination))throw new Error('Нельзя размещать папку данных внутри старой папки или наоборот.');
+  await copyFolderContents(source,destination);storagePaths={...storagePaths,userData:destination};
+ }else if(kind==='cache'){
+  const source=app.getPath('cache');if(path.resolve(source)===destination)return {unchanged:true};
+  await fs.promises.mkdir(destination,{recursive:true});storagePaths={...storagePaths,cache:destination};
+ }else{
+  const current=await getDatabasePaths();if(path.resolve(current.root)===destination)return {unchanged:true};
+  if(pathsOverlap(current.root,destination))throw new Error('Нельзя размещать новую базу внутри текущей папки или наоборот.');
+  await copyFolderContents(current.root,destination);
+  let config=await fs.promises.readFile(databaseConfigPath,'utf8');
+  if(/^DatabasePath\s*=.*$/im.test(config))config=config.replace(/^DatabasePath\s*=.*$/im,'DatabasePath='+destination.replace(/\\/g,'/'));
+  else config=config.replace(/\[DATABASE\]/i,'[DATABASE]\nDatabasePath='+destination.replace(/\\/g,'/'));
+  await fs.promises.writeFile(databaseConfigPath,config,'utf8');
+ }
+ await fs.promises.mkdir(appDataRoot,{recursive:true});
+ await fs.promises.writeFile(storageConfigPath,JSON.stringify(storagePaths,null,2),'utf8');
+ setTimeout(()=>{app.relaunch();app.exit(0);},350);
+ return {restartRequired:true,path:destination};
 });
 ipcMain.handle('retrovault:save-wiki-pdf',async(_event,{name,kind,filename,data})=>{if(typeof name!=='string'||!name.trim()||typeof data!=='string')throw new Error('Некорректные данные PDF');if(!/^[A-Za-z0-9._ -]+\.pdf$/i.test(filename||''))throw new Error('Недопустимое имя PDF');const p=await getDatabasePaths();await fs.promises.mkdir(p.wiki,{recursive:true});const safeName=name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/\s+/g,'_').slice(0,90)||'Article';const target=safeName+'.pdf';const bytes=Buffer.from(data,'base64');if(bytes.length>50*1024*1024)throw new Error('PDF превышает 50 МБ');if(bytes.subarray(0,5).toString()!=='%PDF-')throw new Error('Файл не является PDF');await fs.promises.writeFile(path.join(p.wiki,target),bytes);const section=kind==='GAMES'?'GAMES':'CONSOLES';let source=await fs.promises.readFile(p.wikiIndex,'utf8').catch(()=> '# Article mapping.\n');let current='',lines=source.split(/\r?\n/),found=false;for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(/^\[.+\]$/.test(line)){current=line.slice(1,-1).trim().toUpperCase();continue;}if(current===section&&line&&!line.startsWith('#')&&line.includes('=')){const ix=line.indexOf('=');if(line.slice(0,ix).trim().toLowerCase()===name.trim().toLowerCase()){lines[i]=name.trim()+' = '+target;found=true;}}}if(!found){let at=lines.findIndex(x=>x.trim().toUpperCase()==='['+section+']');if(at<0){if(lines.length&&lines[lines.length-1].trim())lines.push('');lines.push('['+section+']');at=lines.length-1;}let end=lines.findIndex((x,i)=>i>at&&/^\s*\[.+\]\s*$/.test(x));if(end<0)end=lines.length;lines.splice(end,0,name.trim()+' = '+target);}await fs.promises.writeFile(p.wikiIndex,lines.join('\n'),'utf8');return {filename:target};});
 ipcMain.handle('retrovault:open-database-folder',async()=>{await ensureDatabase();const p=await getDatabasePaths();const error=await shell.openPath(p.root);if(error)throw new Error(error);return true;});
