@@ -8,7 +8,7 @@ FOLDERS
 -------
 PICS\Consoles  - console images
 PICS\Games     - game images
-WIKI            - standalone HTML encyclopedia articles
+WIKI            - HTML and PDF encyclopedia articles
 
 CONFIG.txt
 ----------
@@ -44,18 +44,19 @@ GIF images remain animated.
 
 WIKI_INDEX.txt
 --------------
-Map exact item names to HTML filenames:
+Map exact item names to HTML or PDF filenames:
 
 [CONSOLES]
-PlayStation 2 = PlayStation_2.html
+PlayStation 2 = PlayStation_2.pdf
 Dreamcast = Dreamcast.html
 
 [GAMES]
 Grand Theft Auto: San Andreas = GTA_San_Andreas.html
 
-Put the matching HTML files in the WIKI folder.
-Articles are displayed inside RetroVault. For best offline results,
-use self-contained HTML and embed images directly into the article.
-Scripts are disabled in the built-in article viewer.
+Put the matching HTML or PDF files in the WIKI folder.
+HTML articles use the restricted built-in viewer. PDF files open in the
+embedded Chromium PDF viewer. Text search works when the PDF contains
+selectable text; scanned pages need OCR first.
+For best offline HTML results, use self-contained files and embed images.
 
 After editing files, press "Refresh database" in RetroVault settings.
