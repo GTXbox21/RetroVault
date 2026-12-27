@@ -1,0 +1,7 @@
+# Article mapping. Use exact item names.
+[CONSOLES]
+# PlayStation 2 = PlayStation_2.html
+# Dreamcast = Dreamcast.html
+
+[GAMES]
+# Grand Theft Auto: San Andreas = GTA_San_Andreas.html
