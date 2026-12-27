@@ -9,11 +9,11 @@
 :root{--bg:#0d1119;--panel:#151c28;--panel2:#1b2533;--line:#293548;--text:#edf2fa;--muted:#91a0b5;--accent:#8db7ff;--accent2:#b5d0ff;--danger:#ff7777;--good:#7ed6ad;--shadow:0 18px 50px #0006}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#26364e 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
-.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
-.sidebar{background:#101722d9;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}
+.app{height:100vh;min-height:0;display:grid;grid-template-columns:250px 1fr;overflow:hidden}
+.sidebar{height:100vh;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#101722d9;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#9fc4ff,#547fc1);display:grid;place-items:center;color:#0b1524;font-size:21px;font-weight:800;box-shadow:0 8px 24px #6295db55}.brand b{letter-spacing:1.6px;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:1px}
 .side-label{font-size:10px;color:#718198;letter-spacing:1.6px;font-weight:700;padding:0 10px;margin-bottom:7px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#aab8ca;padding:10px 11px;border-radius:10px}.nav button:hover{background:#1b2737;color:white}.nav button.active{background:#23344b;border-color:#344d6c;color:#dceaff}.nav .ico{width:20px;text-align:center;font-size:16px}.nav .count{margin-left:auto;color:#7f91a9;font-size:11px}.settings-button{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #293548;border-radius:10px;background:#151f2c;color:#b9c9dd;text-align:left}.settings-button:hover{background:#26364b;border-color:#526b8b;color:#fff}.settings-button .gear{font-size:18px;width:20px;text-align:center}.settings-button .settings-caption{font-size:13px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:var(--muted);font-size:11px}
-.app{position:relative;z-index:1}.main{min-width:0;padding:28px clamp(18px,4vw,54px) 132px;max-width:1600px;width:100%;margin:0 auto}
+.app{position:relative;z-index:1}.main{height:100vh;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:28px clamp(18px,4vw,54px) 36px;max-width:1600px;width:100%;margin:0 auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:#dbe6f5;font-weight:600}.actions{display:flex;gap:9px;align-items:center}
 .btn{border:1px solid var(--line);background:#1a2534;color:#dce7f5;padding:9px 13px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}.btn:hover{background:#26364b;border-color:#425b7a}.btn.primary{background:#8db7ff;color:#0c1727;border-color:#8db7ff;font-weight:700}.btn.primary:hover{background:#a7c8ff}.btn.ghost{background:transparent}.btn.danger{color:#ffaaaa;border-color:#643b46;background:#2a1c25}
 h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color:var(--muted);margin:0}
@@ -27,7 +27,7 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 .rv-dialog-back.show{display:flex}.rv-dialog{width:min(430px,100%);background:linear-gradient(155deg,#1b2738,#121a26);border:1px solid #3a506d;border-radius:16px;box-shadow:0 28px 90px #000b;overflow:hidden;animation:dialogIn .16s ease-out}
 .rv-dialog-head{padding:18px 20px 10px;font-size:16px;font-weight:700;color:#eaf2ff}.rv-dialog-body{padding:5px 20px 18px;color:#aebdd0;line-height:1.55}.rv-dialog-body input{display:block;width:100%;margin-top:13px;background:#0d1520;border:1px solid #3a4d66;border-radius:9px;color:#edf2fa;padding:11px 12px;outline:none}.rv-dialog-body input:focus{border-color:#8db7ff;box-shadow:0 0 0 3px #79a8ed20}.rv-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:13px 20px 18px}.rv-dialog-actions .btn{min-width:90px;justify-content:center}.rv-dialog-actions .btn.primary{background:#8db7ff;color:#0c1727;border-color:#8db7ff}@keyframes dialogIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
 .settings-section{padding:14px 0;border-bottom:1px solid var(--line)}.settings-section:last-child{border-bottom:0}.settings-section h3{margin:0 0 10px;font-size:13px;color:#dce7f5}.settings-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:8px}.settings-select{width:100%;background:#0f1722;border:1px solid #344256;color:#edf2fa;border-radius:9px;padding:10px}.toast{position:fixed;bottom:22px;right:22px;background:#1d352e;border:1px solid #3c725d;color:#b9f1d8;padding:11px 15px;border-radius:10px;display:none;z-index:20;box-shadow:var(--shadow)}.toast.show{display:block}
-@media(max-width:850px){.settings-button{width:auto;white-space:nowrap}.app{grid-template-columns:1fr}.sidebar{padding:14px;position:static;border-right:0;border-bottom:1px solid var(--line)}.sidebar .side-label,.side-bottom{display:none}.nav{flex-direction:row;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding-top:22px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.settings-button{width:auto;white-space:nowrap}.app{height:auto;min-height:100vh;overflow:visible;grid-template-columns:1fr}.sidebar{height:auto;min-height:0;overflow:visible;padding:14px;position:static;border-right:0;border-bottom:1px solid var(--line)}.sidebar .side-label,.side-bottom{display:none}.nav{flex-direction:row;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{height:auto;min-height:0;overflow:visible;padding-top:22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.main{padding-bottom:165px}.music-player{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.music-meta{min-width:0}.music-controls{grid-column:1/-1;grid-row:2;justify-content:center}.music-extra{grid-column:2;grid-row:1}.music-progress{grid-column:1/-1;grid-row:3}.topbar{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.form-grid,.detail-hero{grid-template-columns:1fr}.detail-lines{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb{height:120px}.actions{width:100%;flex-wrap:wrap}}
 
 /* Редактор пользовательского фона */
@@ -141,6 +141,23 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 .object-back-bottom{display:flex;justify-content:center;margin:24px 0 8px}
 @media(max-width:900px){.object-page-grid{grid-template-columns:1fr}.object-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.object-side-card:first-child{grid-row:span 2}}
 @media(max-width:650px){.object-hero{grid-template-columns:1fr;gap:17px}.object-hero-media{min-height:230px;height:auto;max-height:400px}.object-hero-media img{max-height:370px}.object-sidebar{grid-template-columns:1fr}.object-side-card:first-child{grid-row:auto}.object-backhint{display:none}#objectWikiFrame{height:760px}}
+
+/* Закреплённая навигация и компактный музыкальный плеер */
+.music-launcher{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid #293548;border-radius:10px;background:#151f2c;color:#b9c9dd;text-align:left}
+.music-launcher:hover,.music-launcher[aria-expanded="true"]{background:#26364b;border-color:#526b8b;color:#fff}
+.music-launcher-icon{width:20px;text-align:center;font-size:21px;color:#a9caff}
+.music-launcher-status{margin-left:auto;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8193aa;font-size:10px}
+.music-player{display:none;position:fixed;z-index:30;left:16px;right:auto;bottom:76px;width:min(360px,calc(100vw - 32px));min-height:0;grid-template-columns:1fr;gap:12px;padding:15px;background:linear-gradient(145deg,#1a293df7,#101925f8);border:1px solid #405675;border-radius:16px;box-shadow:0 20px 65px #000b;backdrop-filter:blur(18px)}
+.music-player.open{display:grid}
+.music-player .music-meta{min-width:0}
+.music-player .music-art{width:42px;height:42px;flex-basis:42px}
+.music-player .music-controls{justify-content:flex-start;gap:8px}
+.music-player .music-extra{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+.music-player .music-progress{grid-column:1;grid-row:auto}
+.music-player .music-playlist{left:0;right:auto;bottom:calc(100% + 10px);width:min(360px,calc(100vw - 32px))}
+@media(max-width:850px){.music-launcher{width:auto;min-width:44px;justify-content:center;padding:8px 11px}.music-launcher-status{display:none}.music-player{left:12px;bottom:12px;width:min(360px,calc(100vw - 24px))}}
+@media(max-width:560px){.music-player{grid-template-columns:1fr;gap:10px;padding:12px}.music-player .music-controls{grid-column:1;grid-row:auto;justify-content:flex-start}.music-player .music-extra{grid-column:1;grid-row:auto}.music-player .music-progress{grid-column:1;grid-row:auto}}
+
 </style>
 </head>
 <body>
@@ -154,10 +171,11 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
     <div class="side-label" style="margin-top:22px">ЛИЧНОЕ</div>
     <nav class="nav"><button id="wishlistNav"><span class="ico">♡</span>Список желаемого<span class="count" id="wishlistCount">0</span></button></nav>
   </div>
+  <button class="music-launcher" id="musicLauncher" type="button" aria-expanded="false" title="Открыть музыкальный плеер"><span class="music-launcher-icon">♫</span><span>Музыка</span><span class="music-launcher-status" id="musicLauncherStatus">Открыть плеер</span></button>
   <button class="settings-button" id="settingsBtn" title="Настройки"><span class="gear">⚙</span><span class="settings-caption">Настройки</span></button>
   <div class="side-bottom">Локальная коллекция · данные хранятся на этом устройстве</div>
 </aside>
-<main class="main">
+<main class="main" id="mainContent">
   <div class="topbar"><div class="crumb">RetroVault <span style="color:#53647b">/</span> <strong id="crumb">Обзор</strong></div><div class="actions"><button class="btn" id="backupBtn">↧ Резервная копия</button><button class="btn" id="restoreBtn">↥ Импорт</button><input id="restoreFile" type="file" accept="application/json" hidden></div></div>
   <section id="overview">
     <h1>Твоя коллекция. Твоя история.</h1><p class="sub">Цифровой архив всего, что связано с игровым железом.</p>
@@ -401,6 +419,19 @@ musicAudio.ontimeupdate=()=>{
 };
 musicAudio.onloadedmetadata=()=>{$('musicDuration').textContent=musicFormatTime(musicAudio.duration);};
 musicRender();
+$('musicLauncher').onclick=()=>{
+ const player=$('musicPlayer');
+ const isOpen=player.classList.toggle('open');
+ $('musicLauncher').setAttribute('aria-expanded',String(isOpen));
+ $('musicLauncher').title=isOpen?'Скрыть музыкальный плеер':'Открыть музыкальный плеер';
+};
+function updateMusicLauncherStatus(){
+ const track=musicState.tracks[musicState.index];
+ $('musicLauncherStatus').textContent=track?(musicState.playing?'Сейчас играет':'Выбран трек'):'Открыть плеер';
+}
+const initialMusicRender=musicRender;
+musicRender=function(){initialMusicRender();updateMusicLauncherStatus();};
+updateMusicLauncherStatus();
 $('consoleSuggestions').innerHTML=consoleNames.map(x=>`<option value="${esc(x)}">`).join('');fillYears();
 
 // Слой хранения отделён от интерфейса: сейчас используется IndexedDB браузера.
@@ -572,7 +603,7 @@ $('saveItem').onclick=async()=>{const form=$('itemForm');if(!form.reportValidity
 let objectPageOpen=false,objectPageScrollY=0,objectPageRequest=0;
 function backToLibrary(){
  objectPageOpen=false;$('objectPage').hidden=true;showView();
- window.scrollTo(0,objectPageScrollY);
+ $('mainContent').scrollTo(0,objectPageScrollY);
 }
 async function deleteCurrent(){
  const id=$('itemId').value||selectedItem;if(!id)return;
@@ -593,7 +624,7 @@ function wikiDocument(article){
 async function openDetail(id){
  selectedItem=id;const i=items.find(x=>x.id===id);if(!i)return;
  const request=++objectPageRequest;
- if(!objectPageOpen)objectPageScrollY=window.scrollY;
+ if(!objectPageOpen)objectPageScrollY=$('mainContent').scrollTop;
  objectPageOpen=true;$('overview').hidden=true;$('categoryView').hidden=true;$('objectPage').hidden=false;
  $('crumb').textContent=i.name;
  $('objectCategory').textContent=i.wishlist?'Список желаемого':categoryName(i.categoryId);
@@ -639,7 +670,7 @@ async function openDetail(id){
  const gallery=$('objectGalleryCard');
  if(i.photos?.length>1){$('objectGallery').innerHTML=i.photos.slice(1).map(p=>'<img src="'+p+'" alt="">').join('');gallery.hidden=false;}else{gallery.hidden=true;$('objectGallery').innerHTML='';}
  $('objectEdit').onclick=$('objectEditSide').onclick=()=>{const current=items.find(x=>x.id===selectedItem);if(current)editItem(current);};
- window.scrollTo(0,0);
+ $('mainContent').scrollTo(0,0);
 }
 $('objectBackTop').onclick=backToLibrary;$('objectBackBottom').onclick=backToLibrary;
 $('search').oninput=()=>{if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();};
