@@ -44,8 +44,8 @@ ipcMain.handle('retrovault:database-image',async(_event,{kind,filename})=>{
 });
 ipcMain.handle('retrovault:wiki-article',async(_event,filename)=>{
  const p=await getDatabasePaths();if(typeof filename!=='string'||filename!==path.basename(filename))return null;
- const file=path.join(p.wiki,filename);if(!/\.(html?|xhtml)$/i.test(filename))return null;
- try{return await fs.promises.readFile(file,'utf8');}catch{return null;}
+ const file=path.join(p.wiki,filename);if(!/\.(html?|xhtml|pdf)$/i.test(filename))return null;
+ try{if(path.extname(filename).toLowerCase()==='.pdf'){const data=await fs.promises.readFile(file);return {type:'pdf',dataUrl:'data:application/pdf;base64,'+data.toString('base64')};}return {type:'html',content:await fs.promises.readFile(file,'utf8')};}catch{return null;}
 });
 ipcMain.handle('retrovault:open-database-folder',async()=>{await ensureDatabase();const p=await getDatabasePaths();const error=await shell.openPath(p.root);if(error)throw new Error(error);return true;});
 ipcMain.handle('retrovault:open-database-config',async()=>{await ensureDatabase();const error=await shell.openPath(databaseConfigPath);if(error)throw new Error(error);return true;});
