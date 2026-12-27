@@ -103,6 +103,42 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 #wikiFrame{width:100%;height:100%;border:0;background:#fff;border-radius:0 0 16px 16px}
 .database-status{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
 
+
+/* Полноценная энциклопедическая страница объекта */
+.object-page{padding-bottom:28px}
+.object-backbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;gap:12px}
+.object-backhint{font-size:10px;letter-spacing:1.8px;color:#71849e;font-weight:700}
+.object-hero{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr);gap:28px;align-items:center;margin-bottom:26px}
+.object-hero-media{height:310px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b2939,#101823);color:#71849b;font-size:58px}
+.object-hero-media img{width:100%;height:100%;object-fit:contain;padding:12px}
+.object-hero-info .eyebrow,.object-article-head .eyebrow{font-size:10px;letter-spacing:1.8px;color:#8db7ff;font-weight:750}
+.object-hero-info h1{font-size:clamp(30px,4vw,46px);margin:8px 0}
+.object-hero-info .sub{margin:0 0 18px}
+.object-hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.object-condition{font-size:12px;color:#a8c8ed;background:#22344a;border:1px solid #354d69;padding:6px 10px;border-radius:20px}
+.object-page-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.object-article-card,.object-side-card{background:linear-gradient(150deg,#172333,#121b27);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.object-article-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;border-bottom:1px solid var(--line)}
+.object-article-head h2{font-size:20px;margin:3px 0 0}
+.object-wiki-status{font-size:11px;color:#91a2b9}
+#objectWikiFrame{display:block;width:100%;height:900px;border:0;background:#fff}
+.object-wiki-empty{padding:42px 25px;color:#aebdd0;min-height:220px}
+.object-wiki-empty h3{margin:0 0 8px;color:#e5edf8}
+.object-wiki-empty p{margin:0;line-height:1.65}
+.object-sidebar{display:grid;gap:13px}
+.object-side-card{padding:17px}
+.object-side-card h3{font-size:14px;margin:0 0 13px}
+.object-facts{display:grid;gap:10px}
+.object-fact{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #29384b;padding-bottom:8px;font-size:12px}
+.object-fact:last-child{border-bottom:0;padding-bottom:0}
+.object-fact span{color:#8fa1b8}.object-fact b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.object-edit-side{width:100%;justify-content:center;margin-top:16px}
+.object-notes{font-size:12px;color:#b8c6d8;white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.object-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.object-gallery img{width:100%;height:86px;object-fit:cover;border-radius:8px;border:1px solid #34465d}
+.object-back-bottom{display:flex;justify-content:center;margin:24px 0 8px}
+@media(max-width:900px){.object-page-grid{grid-template-columns:1fr}.object-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.object-side-card:first-child{grid-row:span 2}}
+@media(max-width:650px){.object-hero{grid-template-columns:1fr;gap:17px}.object-hero-media{height:230px}.object-sidebar{grid-template-columns:1fr}.object-side-card:first-child{grid-row:auto}.object-backhint{display:none}#objectWikiFrame{height:760px}}
 </style>
 </head>
 <body>
@@ -488,43 +524,7 @@ async function openWikiArticle(name,kind){
   if(!article){rvAlert('Статья не найдена. Проверь WIKI_INDEX.txt и папку WIKI.');return;}
   $('wikiTitle').textContent=name+' — Энциклопедия';
   const safeHtml=article.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<base\b[^>]*>/gi,'');
-  const wrapper='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.65 Segoe UI,Arial,sans-serif;color:#202936;max-width:900px;margin:32px auto;padding:0 24px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccd3dc;padding:7px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-/* Полноценная энциклопедическая страница объекта */
-.object-page{padding-bottom:28px}
-.object-backbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;gap:12px}
-.object-backhint{font-size:10px;letter-spacing:1.8px;color:#71849e;font-weight:700}
-.object-hero{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr);gap:28px;align-items:center;margin-bottom:26px}
-.object-hero-media{height:310px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b2939,#101823);color:#71849b;font-size:58px}
-.object-hero-media img{width:100%;height:100%;object-fit:contain;padding:12px}
-.object-hero-info .eyebrow,.object-article-head .eyebrow{font-size:10px;letter-spacing:1.8px;color:#8db7ff;font-weight:750}
-.object-hero-info h1{font-size:clamp(30px,4vw,46px);margin:8px 0}
-.object-hero-info .sub{margin:0 0 18px}
-.object-hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.object-condition{font-size:12px;color:#a8c8ed;background:#22344a;border:1px solid #354d69;padding:6px 10px;border-radius:20px}
-.object-page-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
-.object-article-card,.object-side-card{background:linear-gradient(150deg,#172333,#121b27);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.object-article-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;border-bottom:1px solid var(--line)}
-.object-article-head h2{font-size:20px;margin:3px 0 0}
-.object-wiki-status{font-size:11px;color:#91a2b9}
-#objectWikiFrame{display:block;width:100%;height:900px;border:0;background:#fff}
-.object-wiki-empty{padding:42px 25px;color:#aebdd0;min-height:220px}
-.object-wiki-empty h3{margin:0 0 8px;color:#e5edf8}
-.object-wiki-empty p{margin:0;line-height:1.65}
-.object-sidebar{display:grid;gap:13px}
-.object-side-card{padding:17px}
-.object-side-card h3{font-size:14px;margin:0 0 13px}
-.object-facts{display:grid;gap:10px}
-.object-fact{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #29384b;padding-bottom:8px;font-size:12px}
-.object-fact:last-child{border-bottom:0;padding-bottom:0}
-.object-fact span{color:#8fa1b8}.object-fact b{text-align:right;font-weight:600;overflow-wrap:anywhere}
-.object-edit-side{width:100%;justify-content:center;margin-top:16px}
-.object-notes{font-size:12px;color:#b8c6d8;white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
-.object-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.object-gallery img{width:100%;height:86px;object-fit:cover;border-radius:8px;border:1px solid #34465d}
-.object-back-bottom{display:flex;justify-content:center;margin:24px 0 8px}
-@media(max-width:900px){.object-page-grid{grid-template-columns:1fr}.object-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.object-side-card:first-child{grid-row:span 2}}
-@media(max-width:650px){.object-hero{grid-template-columns:1fr;gap:17px}.object-hero-media{height:230px}.object-sidebar{grid-template-columns:1fr}.object-side-card:first-child{grid-row:auto}.object-backhint{display:none}#objectWikiFrame{height:760px}}
-</style></head><body>'+safeHtml+'</body></html>';
+  const wrapper='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.65 Segoe UI,Arial,sans-serif;color:#202936;max-width:900px;margin:32px auto;padding:0 24px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccd3dc;padding:7px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>'+safeHtml+'</body></html>';
   $('wikiFrame').srcdoc=wrapper;openModal('wikiModal');
  }catch(e){rvAlert('Не удалось открыть статью: '+(e.message||e));}
 }
