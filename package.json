@@ -22,6 +22,7 @@
       "output": "release"
     },
     "files": [
+      "assets/**/*",
       "main.cjs",
       "preload.cjs",
       "index.html",
