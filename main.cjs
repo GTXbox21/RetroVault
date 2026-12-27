@@ -117,15 +117,15 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      webviewTag: true
     }
   });
 
   win.loadFile(path.join(__dirname, 'index.html'));
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://') || url.startsWith('http://')) shell.openExternal(url);
-    return { action: 'deny' };
-  });
+  const openInAppBrowser = (url) => { if (/^https?:\\/\\//i.test(url)) win.webContents.send('retrovault:open-browser', url); };
+  win.webContents.setWindowOpenHandler(({ url }) => { openInAppBrowser(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (event, url) => { if (/^https?:\\/\\//i.test(url)) { event.preventDefault(); openInAppBrowser(url); } });
 }
 
 app.whenReady().then(async () => {
