@@ -1,6 +1,9 @@
 const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const https = require('https');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
 
 // Keep all browser storage and editable local data in the user's Windows profile.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -101,6 +104,94 @@ ipcMain.handle('retrovault:open-local-database', async () => {
   const error = await shell.openPath(localDatabasePath);
   if (error) throw new Error(error);
   return true;
+});
+
+
+const UPDATE_REPO = 'GTXbox21/RetroVault';
+const UPDATE_API = 'https://api.github.com/repos/' + UPDATE_REPO + '/releases/latest';
+const PORTABLE_HELPER = "param([int]$ProcessId,[string]$Target,[string]$NewFile,[string]$Backup)\n$ErrorActionPreference = 'Stop'\ntry {\n  Wait-Process -Id $ProcessId -ErrorAction SilentlyContinue\n  Start-Sleep -Milliseconds 700\n  if (!(Test-Path -LiteralPath $Target)) { throw 'Original executable was not found.' }\n  if (!(Test-Path -LiteralPath $NewFile)) { throw 'Downloaded update was not found.' }\n  if (Test-Path -LiteralPath $Backup) { Remove-Item -LiteralPath $Backup -Force }\n  Move-Item -LiteralPath $Target -Destination $Backup\n  try { Move-Item -LiteralPath $NewFile -Destination $Target }\n  catch { Move-Item -LiteralPath $Backup -Destination $Target -Force; throw }\n  Start-Process -FilePath $Target\n  Start-Sleep -Seconds 3\n  Remove-Item -LiteralPath $Backup -Force -ErrorAction SilentlyContinue\n} catch {\n  if (!(Test-Path -LiteralPath $Target) -and (Test-Path -LiteralPath $Backup)) {\n    Move-Item -LiteralPath $Backup -Destination $Target -Force\n  }\n  if (Test-Path -LiteralPath $Target) { Start-Process -FilePath $Target }\n  $_ | Out-File -LiteralPath (Join-Path $env:TEMP 'RetroVault-update-error.txt') -Encoding utf8\n}";
+function getHttpsBuffer(url, redirects = 5) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'RetroVault-Updater', 'Accept': 'application/vnd.github+json' } }, res => {
+      if ([301,302,303,307,308].includes(res.statusCode) && res.headers.location && redirects > 0) {
+        res.resume(); getHttpsBuffer(new URL(res.headers.location, url).toString(), redirects - 1).then(resolve, reject); return;
+      }
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('GitHub вернул HTTP ' + res.statusCode)); return; }
+      const chunks=[]; res.on('data',c=>chunks.push(c)); res.on('end',()=>resolve(Buffer.concat(chunks))); res.on('error',reject);
+    });
+    req.setTimeout(30000,()=>req.destroy(new Error('Истекло время ожидания GitHub')));
+    req.on('error',reject);
+  });
+}
+function getPortableExePath() {
+  const p=process.env.PORTABLE_EXECUTABLE_FILE;
+  try { return p && fs.existsSync(p) ? path.resolve(p) : null; } catch { return null; }
+}
+function compareVersions(a,b) {
+  const parse=v=>String(v||'').replace(/^v/i,'').split('.').slice(0,3).map(n=>Number.parseInt(n,10)||0);
+  const x=parse(a),y=parse(b);
+  for(let i=0;i<3;i++){if(x[i]>y[i])return 1;if(x[i]<y[i])return -1;} return 0;
+}
+async function getLatestPortableRelease() {
+  const release=JSON.parse((await getHttpsBuffer(UPDATE_API)).toString('utf8'));
+  if(release.draft||release.prerelease)throw new Error('Последний релиз не является стабильным.');
+  const version=String(release.tag_name||'').replace(/^v/i,'');
+  if(!/^\\d+\\.\\d+\\.\\d+$/.test(version))throw new Error('Некорректный номер версии релиза.');
+  const filename='RetroVault-'+version+'-portable.exe';
+  const exe=(release.assets||[]).find(a=>a.name===filename);
+  const checksum=(release.assets||[]).find(a=>a.name===filename+'.sha256');
+  if(!exe||!checksum)throw new Error('В релизе отсутствует portable EXE или файл SHA-256.');
+  for(const asset of [exe,checksum]){
+    const u=new URL(asset.browser_download_url);
+    if(u.protocol!=='https:'||u.hostname!=='github.com'||!u.pathname.startsWith('/'+UPDATE_REPO+'/releases/download/'))throw new Error('Недопустимый адрес файла обновления.');
+  }
+  return {version,notes:String(release.body||''),publishedAt:release.published_at||null,exe,checksum};
+}
+ipcMain.handle('retrovault:check-updates',async()=>{
+  const release=await getLatestPortableRelease();
+  return {currentVersion:app.getVersion(),latestVersion:release.version,hasUpdate:compareVersions(release.version,app.getVersion())>0,
+    portableSupported:!!getPortableExePath(),notes:release.notes,publishedAt:release.publishedAt,size:release.exe.size||0};
+});
+async function downloadUpdateAsset(url,destination,onProgress,redirects=5) {
+  return new Promise((resolve,reject)=>{
+    const req=https.get(url,{headers:{'User-Agent':'RetroVault-Updater','Accept':'application/octet-stream'}},res=>{
+      if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location&&redirects>0){
+        res.resume();downloadUpdateAsset(new URL(res.headers.location,url).toString(),destination,onProgress,redirects-1).then(resolve,reject);return;
+      }
+      if(res.statusCode!==200){res.resume();reject(new Error('Не удалось скачать обновление: HTTP '+res.statusCode));return;}
+      const total=Number(res.headers['content-length'])||0;let received=0;
+      const hash=crypto.createHash('sha256');const out=fs.createWriteStream(destination);
+      res.on('data',chunk=>{received+=chunk.length;hash.update(chunk);onProgress({received,total,percent:total?Math.min(100,Math.round(received/total*100)):null});});
+      res.pipe(out);out.on('finish',()=>out.close(()=>resolve({sha256:hash.digest('hex'),size:received})));
+      out.on('error',reject);res.on('error',reject);
+    });
+    req.setTimeout(120000,()=>req.destroy(new Error('Истекло время ожидания загрузки')));
+    req.on('error',reject);
+  });
+}
+ipcMain.handle('retrovault:install-update',async()=>{
+  const target=getPortableExePath();
+  if(!target)throw new Error('Не удалось определить путь к исходному portable EXE. Обновление отменено.');
+  const release=await getLatestPortableRelease();
+  if(compareVersions(release.version,app.getVersion())<=0)throw new Error('Новая версия не найдена.');
+  const folder=path.dirname(target),tempFile=path.join(folder,'.RetroVault-update-'+release.version+'.exe');
+  const backupFile=target+'.backup';
+  const checksumText=(await getHttpsBuffer(release.checksum.browser_download_url)).toString('utf8');
+  const expected=(checksumText.match(/\\b[a-f0-9]{64}\\b/i)||[])[0];
+  if(!expected)throw new Error('Файл контрольной суммы повреждён.');
+  try{
+    const downloaded=await downloadUpdateAsset(release.exe.browser_download_url,tempFile,p=>{
+      for(const win of BrowserWindow.getAllWindows())win.webContents.send('retrovault:update-progress',p);
+    });
+    if(downloaded.sha256.toLowerCase()!==expected.toLowerCase())throw new Error('Контрольная сумма не совпала. Обновление отклонено.');
+  }catch(e){await fs.promises.rm(tempFile,{force:true}).catch(()=>{});throw e;}
+  await fs.promises.writeFile(path.join(app.getPath('temp'),'RetroVault-updater-'+process.pid+'.ps1'),PORTABLE_HELPER,'utf8');
+  const script=path.join(app.getPath('temp'),'RetroVault-updater-'+process.pid+'.ps1');
+  const child=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',script,String(process.pid),target,tempFile,backupFile],
+    {detached:true,stdio:'ignore',windowsHide:true});
+  child.unref();
+  setTimeout(()=>app.quit(),300);
+  return {started:true,version:release.version};
 });
 
 function createWindow() {
