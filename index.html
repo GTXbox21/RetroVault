@@ -630,7 +630,7 @@ if(!items.length){list.innerHTML='<div class="bg-library-empty">Пока пус�
 list.innerHTML=items.map((it,n)=>'<div class="bg-library-row '+(n===idx?'active':'')+'" data-id="'+esc(it.id)+'"><img src="'+it.data+'" alt=""><div style="min-width:0"><div class="bg-library-name">'+esc(it.name||'Изображение')+'</div><div class="bg-library-meta">'+(n===idx?'Текущий фон':'Изображение '+(n+1))+'</div></div><div class="bg-library-actions"><button class="btn" data-act="show">Показать</button><button class="btn" data-act="crop">Кадрировать</button><button class="btn danger" data-act="remove">Удалить</button></div></div>').join('');
 list.querySelectorAll('[data-id]').forEach(row=>row.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{const it=items.find(x=>x.id===row.dataset.id);if(!it)return;const act=b.dataset.act;
 if(act==='show'){await show(items.indexOf(it));render();}
-if(act==='crop'){editing=it.id;openBackgroundEditor(it.data,tr(it.transform));}
+if(act==='crop'){editing=it.id;$('backgroundLibraryModal').classList.remove('show');openBackgroundEditor(it.data,tr(it.transform));}
 if(act==='remove'){items=items.filter(x=>x.id!==it.id);idx=Math.max(0,Math.min(idx,items.length-1));await save();render();if(enabled&&items.length){await show(idx,false);start();}else if(!items.length){enabled=false;stop();await save();restoreSingle();}}
 }));
 }
@@ -638,9 +638,9 @@ async function load(){const r=await get('appSettings',key),v=r?.value||{};items=
 $('manageBackgrounds').onclick=()=>{makeModal();render();$('backgroundLibraryModal').classList.add('show');};
 const apply=applyBackground;applyBackground=function(data,t=backgroundTransform){apply(data,t);front=first;back=second;first.id='customBackgroundImage';second.id='customBackgroundImageNext';if(data){first.src=data;setBackgroundTransformVars(first,backgroundTransform);first.classList.add('is-visible');second.classList.remove('is-visible');}else{first.removeAttribute('src');second.removeAttribute('src');first.classList.remove('is-visible');second.classList.remove('is-visible');}};
 const saveEditor=$('backgroundSave').onclick;
-$('backgroundSave').onclick=async()=>{if(editing){const it=items.find(x=>x.id===editing);if(it){it.transform=tr(draftTransform);await save();render();toast('Кадрирование сохранено');}editing=null;closeBackgroundEditor();return;}editing=null;await saveEditor();};
-$('backgroundCancel').addEventListener('click',()=>editing=null);
-$('backgroundEditorModal').querySelector('[data-close="backgroundEditorModal"]').addEventListener('click',()=>editing=null);
+$('backgroundSave').onclick=async()=>{if(editing){const it=items.find(x=>x.id===editing);if(it){it.transform=tr(draftTransform);await save();render();toast('Кадрирование сохранено');}editing=null;closeBackgroundEditor();$('backgroundLibraryModal').classList.add('show');return;}editing=null;await saveEditor();};
+$('backgroundCancel').addEventListener('click',()=>{editing=null;setTimeout(()=>$('backgroundLibraryModal').classList.add('show'),0);});
+$('backgroundEditorModal').querySelector('[data-close="backgroundEditorModal"]').addEventListener('click',()=>{editing=null;setTimeout(()=>$('backgroundLibraryModal').classList.add('show'),0);});
 const clear=$('clearBackground').onclick;$('clearBackground').onclick=async()=>{if(enabled){enabled=false;stop();if($('backgroundSlideshowEnabled'))$('backgroundSlideshowEnabled').checked=false;await save();}clear();};
 const loadSettings=loadAppSettings;loadAppSettings=async()=>{await loadSettings();try{await load();}catch(e){console.warn('Background slideshow load failed',e);}};
 })();
