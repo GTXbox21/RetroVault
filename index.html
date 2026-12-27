@@ -13,7 +13,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 .sidebar{background:#101722d9;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#9fc4ff,#547fc1);display:grid;place-items:center;color:#0b1524;font-size:21px;font-weight:800;box-shadow:0 8px 24px #6295db55}.brand b{letter-spacing:1.6px;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:1px}
 .side-label{font-size:10px;color:#718198;letter-spacing:1.6px;font-weight:700;padding:0 10px;margin-bottom:7px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#aab8ca;padding:10px 11px;border-radius:10px}.nav button:hover{background:#1b2737;color:white}.nav button.active{background:#23344b;border-color:#344d6c;color:#dceaff}.nav .ico{width:20px;text-align:center;font-size:16px}.nav .count{margin-left:auto;color:#7f91a9;font-size:11px}.settings-button{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #293548;border-radius:10px;background:#151f2c;color:#b9c9dd;text-align:left}.settings-button:hover{background:#26364b;border-color:#526b8b;color:#fff}.settings-button .gear{font-size:18px;width:20px;text-align:center}.settings-button .settings-caption{font-size:13px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:var(--muted);font-size:11px}
-.main{min-width:0;padding:28px clamp(18px,4vw,54px) 132px;max-width:1600px;width:100%;margin:0 auto}
+.app{position:relative;z-index:1}.main{min-width:0;padding:28px clamp(18px,4vw,54px) 132px;max-width:1600px;width:100%;margin:0 auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:#dbe6f5;font-weight:600}.actions{display:flex;gap:9px;align-items:center}
 .btn{border:1px solid var(--line);background:#1a2534;color:#dce7f5;padding:9px 13px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}.btn:hover{background:#26364b;border-color:#425b7a}.btn.primary{background:#8db7ff;color:#0c1727;border-color:#8db7ff;font-weight:700}.btn.primary:hover{background:#a7c8ff}.btn.ghost{background:transparent}.btn.danger{color:#ffaaaa;border-color:#643b46;background:#2a1c25}
 h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color:var(--muted);margin:0}
@@ -30,6 +30,22 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 @media(max-width:850px){.settings-button{width:auto;white-space:nowrap}.app{grid-template-columns:1fr}.sidebar{padding:14px;position:static;border-right:0;border-bottom:1px solid var(--line)}.sidebar .side-label,.side-bottom{display:none}.nav{flex-direction:row;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding-top:22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.main{padding-bottom:165px}.music-player{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.music-meta{min-width:0}.music-controls{grid-column:1/-1;grid-row:2;justify-content:center}.music-extra{grid-column:2;grid-row:1}.music-progress{grid-column:1/-1;grid-row:3}.topbar{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.form-grid,.detail-hero{grid-template-columns:1fr}.detail-lines{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb{height:120px}.actions{width:100%;flex-wrap:wrap}}
 
+/* Редактор пользовательского фона */
+.custom-bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.custom-bg-layer:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0d1119cc,#0d1119aa)}
+.custom-bg-layer img{width:100%;height:100%;object-fit:cover;transform:translate(var(--bg-x,0%),var(--bg-y,0%)) scale(var(--bg-scale,1));transform-origin:center;will-change:transform}
+#backgroundEditorModal .modal{width:min(980px,100%);max-height:94vh}
+.bg-editor-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:58vh;overflow:hidden;border:1px solid #405675;border-radius:13px;background:repeating-conic-gradient(#1b2635 0% 25%,#131c29 0% 50%) 50%/22px 22px;cursor:grab;touch-action:none;user-select:none}
+.bg-editor-stage.dragging{cursor:grabbing}
+.bg-editor-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate(var(--bg-x,0%),var(--bg-y,0%)) scale(var(--bg-scale,1));transform-origin:center;pointer-events:none}
+.bg-editor-stage:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff20;border-radius:12px;box-shadow:inset 0 0 0 1px #0003}
+.bg-editor-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.bg-zoom{display:flex;align-items:center;gap:10px;flex:1;min-width:220px;background:#101824;border:1px solid #29384b;padding:8px 11px;border-radius:10px}
+.bg-zoom input{flex:1;min-width:90px;accent-color:#8db7ff}
+.bg-zoom output{min-width:44px;text-align:right;color:#c9d8ec;font-variant-numeric:tabular-nums;font-size:12px}
+.bg-editor-hint{font-size:11px;color:var(--muted);margin:10px 0 0}
+#backgroundEditorModal .modal-content{padding:18px 22px}
+@media(max-width:600px){.bg-editor-stage{min-height:180px}.bg-editor-toolbar{align-items:stretch}.bg-zoom{min-width:100%}}
 /* Нижний музыкальный док */
 .music-player{position:fixed;z-index:8;left:250px;right:0;bottom:0;min-height:88px;
   display:grid;grid-template-columns:minmax(180px,1.1fr) auto minmax(180px,1fr);
@@ -149,10 +165,25 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
   <div class="modal-head"><h2>Настройки RetroVault</h2><button class="btn ghost" data-close="settingsModal">✕</button></div>
   <div class="modal-content">
     <div class="settings-section"><h3>Язык интерфейса</h3><select id="languageSelect" class="settings-select"><option value="ru">Русский</option><option value="en">English</option></select><p class="settings-note">Язык можно изменить в любой момент. Данные коллекции при этом не затрагиваются.</p></div>
-    <div class="settings-section"><h3>Фон программы</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chooseBackground">Выбрать изображение</button><button class="btn" id="clearBackground">Сбросить фон</button></div><input id="backgroundFile" type="file" accept="image/*" hidden><p class="settings-note">Можно выбрать любую картинку с компьютера. Фон сохранится в настройках RetroVault и останется после перезапуска.</p></div>
+    <div class="settings-section"><h3>Фон программы</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chooseBackground">Выбрать изображение</button><button class="btn" id="editBackground" disabled>Настроить кадрирование</button><button class="btn" id="clearBackground">Сбросить фон</button></div><input id="backgroundFile" type="file" accept="image/*" hidden><p class="settings-note">Выбери изображение, затем перемещай его мышкой и меняй масштаб колёсиком или ползунком. Настройки сохраняются после перезапуска.</p></div>
     <div class="settings-section"><h3>Локальная база данных подсказок</h3><p class="settings-note">TXT-файл можно редактировать вручную. Структура и примеры находятся в самом файле.</p><button class="btn" id="openDatabaseFromSettings">Открыть локальную базу данных</button></div>
   </div>
   <div class="modal-foot"><span></span><button class="btn" data-close="settingsModal">Готово</button></div>
+</div></div>
+
+<div id="customBackgroundLayer" class="custom-bg-layer" hidden><img id="customBackgroundImage" alt=""></div>
+<div class="modal-back" id="backgroundEditorModal"><div class="modal">
+  <div class="modal-head"><h2>Настройка фонового изображения</h2><button class="btn ghost" data-close="backgroundEditorModal">✕</button></div>
+  <div class="modal-content">
+    <div class="bg-editor-stage" id="backgroundEditorStage"><img id="backgroundEditorImage" alt="Предпросмотр фона"></div>
+    <div class="bg-editor-toolbar">
+      <div class="bg-zoom"><span>−</span><input id="backgroundZoom" type="range" min="0.5" max="2.5" step="0.01" value="1"><span>＋</span><output id="backgroundZoomValue">100%</output></div>
+      <button class="btn" id="backgroundCenter">Центрировать</button>
+      <button class="btn" id="backgroundReset">Сбросить изменения</button>
+    </div>
+    <p class="bg-editor-hint">Перетаскивай изображение мышкой, чтобы выбрать нужную область. Колёсико мыши меняет масштаб. В окне показано, как фон будет выглядеть в приложении.</p>
+  </div>
+  <div class="modal-foot"><button class="btn" id="backgroundCancel">Отмена</button><button class="btn primary" id="backgroundSave">Сохранить фон</button></div>
 </div></div>
 
 <div class="music-player" id="musicPlayer">
@@ -410,19 +441,113 @@ const languageText={
 };
 let currentLanguage='ru';
 function applyLanguage(lang){currentLanguage=lang==='en'?'en':'ru';const d=languageText[currentLanguage];
- const ruToEn={'БИБЛИОТЕКА':'LIBRARY','ЛИЧНОЕ':'PERSONAL','Настройка библиотеки':'Library settings','Новый предмет':'New item','Карточка предмета':'Item details','Название *':'Name *','НАЗВАНИЕ *':'NAME *','РАЗДЕЛ':'SECTION','ПРОИЗВОДИТЕЛЬ':'MANUFACTURER','МОДЕЛЬ / РЕВИЗИЯ':'MODEL / REVISION','ГОД ВЫХОДА':'RELEASE YEAR','СОСТОЯНИЕ':'CONDITION','ЦЕНА ПОКУПКИ':'PURCHASE PRICE','ДАТА ПОКУПКИ':'PURCHASE DATE','ФОТОГРАФИИ':'PHOTOS','ОПИСАНИЕ / ЗАМЕТКИ':'DESCRIPTION / NOTES','НОВЫЙ РАЗДЕЛ':'NEW SECTION','ЛОКАЛЬНАЯ БАЗА ДАННЫХ':'LOCAL HINT DATABASE','Открыть TXT':'Open TXT','Обновить подсказки':'Refresh suggestions','Переименовать':'Rename','Удалить':'Delete','Отмена':'Cancel','Сохранить':'Save','Закрыть':'Close','Готово':'Done','Недавно добавленные':'Recently added','Твоя коллекция. Твоя история.':'Your collection. Your story.','Цифровой архив всего, что связано с игровым железом.':'A digital archive for everything related to gaming hardware.','ВСЕГО ПРЕДМЕТОВ':'TOTAL ITEMS','РАЗДЕЛОВ':'SECTIONS','С ФОТОГРАФИЯМИ':'WITH PHOTOS','СТОИМОСТЬ ПОКУПКИ':'PURCHASE VALUE','Во всех разделах':'Across all sections','Включая пользовательские':'Including custom sections','Визуальный архив':'Visual archive','По заполненным ценам':'Based on entered prices','Предметы этого раздела.':'Items in this section.','Без категории':'Uncategorized','Не указан':'Not specified','Не указана':'Not specified','История покупки, особенности, серийный номер, модификации, ремонт...':'Purchase history, features, serial number, modifications, repairs...'};
+ const ruToEn={'БИБЛИОТЕКА':'LIBRARY','ЛИЧНОЕ':'PERSONAL','Настройка библиотеки':'Library settings','Новый предмет':'New item','Карточка предмета':'Item details','Название *':'Name *','НАЗВАНИЕ *':'NAME *','РАЗДЕЛ':'SECTION','ПРОИЗВОДИТЕЛЬ':'MANUFACTURER','МОДЕЛЬ / РЕВИЗИЯ':'MODEL / REVISION','ГОД ВЫХОДА':'RELEASE YEAR','СОСТОЯНИЕ':'CONDITION','ЦЕНА ПОКУПКИ':'PURCHASE PRICE','ДАТА ПОКУПКИ':'PURCHASE DATE','ФОТОГРАФИИ':'PHOTOS','ОПИСАНИЕ / ЗАМЕТКИ':'DESCRIPTION / NOTES','НОВЫЙ РАЗДЕЛ':'NEW SECTION','ЛОКАЛЬНАЯ БАЗА ДАННЫХ':'LOCAL HINT DATABASE','Открыть TXT':'Open TXT','Обновить подсказки':'Refresh suggestions','Переименовать':'Rename','Удалить':'Delete','Отмена':'Cancel','Сохранить':'Save','Закрыть':'Close','Готово':'Done','Недавно добавленные':'Recently added','Твоя коллекция. Твоя история.':'Your collection. Your story.','Цифровой архив всего, что связано с игровым железом.':'A digital archive for everything related to gaming hardware.','ВСЕГО ПРЕДМЕТОВ':'TOTAL ITEMS','РАЗДЕЛОВ':'SECTIONS','С ФОТОГРАФИЯМИ':'WITH PHOTOS','СТОИМОСТЬ ПОКУПКИ':'PURCHASE VALUE','Во всех разделах':'Across all sections','Включая пользовательские':'Including custom sections','Визуальный архив':'Visual archive','По заполненным ценам':'Based on entered prices','Предметы этого раздела.':'Items in this section.','Без категории':'Uncategorized','Не указан':'Not specified','Не указана':'Not specified','История покупки, особенности, серийный номер, модификации, ремонт...':'Purchase history, features, serial number, modifications, repairs...','Настроить кадрирование':'Adjust crop','Настройка фонового изображения':'Background image editor','Центрировать':'Center image','Сбросить изменения':'Reset adjustments','Сохранить фон':'Save background','Перетаскивай изображение мышкой, чтобы выбрать нужную область. Колёсико мыши меняет масштаб. В окне показано, как фон будет выглядеть в приложении.':'Drag the image to choose the visible area. Use the mouse wheel to zoom. The preview shows how the background will look in the app.'};
  const enToRu=Object.fromEntries(Object.entries(ruToEn).map(([a,b])=>[b,a]));
  if(currentLanguage==='en'){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const v=n.nodeValue.trim();if(ruToEn[v])n.nodeValue=n.nodeValue.replace(v,ruToEn[v]);}}else{const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const v=n.nodeValue.trim();if(enToRu[v])n.nodeValue=n.nodeValue.replace(v,enToRu[v]);}}
  $('settingsBtn').querySelector('.settings-caption').textContent=d.settings;$('settingsBtn').title=d.settings;$('wishlistNav').innerHTML=`<span class="ico">♡</span>${d.wishlist}<span class="count" id="wishlistCount">${items.filter(i=>i.wishlist).length}</span>`;$('backupBtn').textContent='↧ '+d.backup;$('restoreBtn').textContent='↥ '+d.import;$('addFromOverview').textContent='＋ '+d.add;$('manageCats').textContent='⚙ '+d.manage;$('search').placeholder=d.search;const stats=document.querySelectorAll('.stat .label');if(stats.length>=4){stats[0].textContent=d.all.toUpperCase();stats[1].textContent=d.sections.toUpperCase();stats[2].textContent=d.photos.toUpperCase();stats[3].textContent=d.cost.toUpperCase();}if($('wishlistCount'))$('wishlistCount').textContent=items.filter(i=>i.wishlist).length;
  $('crumb').textContent=currentCat===WISHLIST?d.wishlist:(currentCat?categoryName(currentCat):d.overview);if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();} 
 $('settingsBtn').onclick=()=>openModal('settingsModal');$('languageSelect').onchange=async()=>{await put('appSettings',{key:'language',value:$('languageSelect').value});applyLanguage($('languageSelect').value);toast($('languageSelect').value==='en'?'Language changed':'Язык изменён');};
-$('chooseBackground').onclick=()=>$('backgroundFile').click();$('backgroundFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){rvAlert('Выбери файл изображения.');return;}try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});await put('appSettings',{key:'background',value:data});applyBackground(data);toast('Фоновое изображение сохранено');}catch{rvAlert('Не удалось сохранить изображение.');}e.target.value='';};
-function applyBackground(data){if(data){document.body.style.backgroundImage=`linear-gradient(110deg,#0d1119cc,#0d1119aa),url("${data}")`;document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center';document.body.style.backgroundAttachment='fixed';}else{document.body.style.backgroundImage='';document.body.style.backgroundSize='';document.body.style.backgroundPosition='';document.body.style.backgroundAttachment='';}}
-$('clearBackground').onclick=async()=>{await del('appSettings','background');applyBackground(null);toast('Стандартный фон восстановлен');};
+let savedBackground=null;
+let backgroundTransform={x:0,y:0,scale:1};
+let draftBackground=null;
+let draftTransform={x:0,y:0,scale:1};
+let backgroundDrag=null;
+function setBackgroundTransformVars(element,transform){
+ if(!element)return;
+ element.style.setProperty('--bg-x',`${transform.x}%`);
+ element.style.setProperty('--bg-y',`${transform.y}%`);
+ element.style.setProperty('--bg-scale',String(transform.scale));
+}
+function applyBackground(data,transform=backgroundTransform){
+ savedBackground=data||null;
+ backgroundTransform={x:Number(transform?.x)||0,y:Number(transform?.y)||0,scale:Math.min(2.5,Math.max(.5,Number(transform?.scale)||1))};
+ const layer=$('customBackgroundLayer'),img=$('customBackgroundImage');
+ if(data){img.src=data;setBackgroundTransformVars(img,backgroundTransform);layer.hidden=false;}
+ else{img.removeAttribute('src');layer.hidden=true;}
+ $('editBackground').disabled=!data;
+}
+function renderBackgroundEditor(){
+ const img=$('backgroundEditorImage');
+ img.src=draftBackground;
+ setBackgroundTransformVars(img,draftTransform);
+ $('backgroundZoom').value=draftTransform.scale;
+ $('backgroundZoomValue').textContent=Math.round(draftTransform.scale*100)+'%';
+}
+function openBackgroundEditor(data=savedBackground,transform=backgroundTransform){
+ if(!data)return;
+ draftBackground=data;
+ draftTransform={...transform};
+ renderBackgroundEditor();
+ $('backgroundEditorModal').classList.add('show');
+}
+function closeBackgroundEditor(){ $('backgroundEditorModal').classList.remove('show'); backgroundDrag=null; $('backgroundEditorStage').classList.remove('dragging'); }
+$('chooseBackground').onclick=()=>$('backgroundFile').click();
+$('editBackground').onclick=()=>openBackgroundEditor();
+$('backgroundFile').onchange=async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ if(!f.type.startsWith('image/')){rvAlert('Выбери файл изображения.');e.target.value='';return;}
+ try{
+  const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});
+  openBackgroundEditor(data,{x:0,y:0,scale:1});
+ }catch{rvAlert('Не удалось открыть изображение.');}
+ e.target.value='';
+};
+$('backgroundZoom').oninput=()=>{
+ draftTransform.scale=Number($('backgroundZoom').value);
+ renderBackgroundEditor();
+};
+$('backgroundEditorStage').addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ const stage=$('backgroundEditorStage');stage.setPointerCapture(e.pointerId);
+ backgroundDrag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,startTransform:{...draftTransform},width:stage.clientWidth,height:stage.clientHeight};
+ stage.classList.add('dragging');
+});
+$('backgroundEditorStage').addEventListener('pointermove',e=>{
+ if(!backgroundDrag||backgroundDrag.pointerId!==e.pointerId)return;
+ draftTransform.x=Math.max(-75,Math.min(75,backgroundDrag.startTransform.x+(e.clientX-backgroundDrag.startX)/backgroundDrag.width*100));
+ draftTransform.y=Math.max(-75,Math.min(75,backgroundDrag.startTransform.y+(e.clientY-backgroundDrag.startY)/backgroundDrag.height*100));
+ setBackgroundTransformVars($('backgroundEditorImage'),draftTransform);
+});
+function endBackgroundDrag(e){
+ if(!backgroundDrag||backgroundDrag.pointerId!==e.pointerId)return;
+ backgroundDrag=null;$('backgroundEditorStage').classList.remove('dragging');
+}
+$('backgroundEditorStage').addEventListener('pointerup',endBackgroundDrag);
+$('backgroundEditorStage').addEventListener('pointercancel',endBackgroundDrag);
+$('backgroundEditorStage').addEventListener('wheel',e=>{
+ e.preventDefault();
+ draftTransform.scale=Math.min(2.5,Math.max(.5,draftTransform.scale+(e.deltaY<0?.05:-.05)));
+ renderBackgroundEditor();
+},{passive:false});
+$('backgroundCenter').onclick=()=>{
+ draftTransform={...draftTransform,x:0,y:0};
+ renderBackgroundEditor();
+};
+$('backgroundReset').onclick=()=>{
+ draftTransform={x:0,y:0,scale:1};
+ renderBackgroundEditor();
+};
+$('backgroundCancel').onclick=closeBackgroundEditor;
+$('backgroundSave').onclick=async()=>{
+ if(!draftBackground)return;
+ try{
+  await put('appSettings',{key:'background',value:draftBackground});
+  await put('appSettings',{key:'backgroundTransform',value:draftTransform});
+  applyBackground(draftBackground,draftTransform);
+  closeBackgroundEditor();
+  toast('Фон сохранён');
+ }catch(e){rvAlert('Не удалось сохранить фон. Проверь свободное место на диске.');}
+};
+$('clearBackground').onclick=async()=>{
+ await del('appSettings','background');
+ await del('appSettings','backgroundTransform');
+ applyBackground(null);
+ toast('Стандартный фон восстановлен');
+};
 async function reloadLocalDatabase(){try{if(window.retroVault?.readLocalDatabase){const content=await window.retroVault.readLocalDatabase();loadDictionaryText(content);$('dictionaryStatus').textContent='Локальный TXT-файл загружен';}else{$('dictionaryFile').click();}}catch(e){rvAlert('Не удалось прочитать локальную базу данных.');}}
 async function openLocalDatabase(){if(window.retroVault?.openLocalDatabase){await window.retroVault.openLocalDatabase();}else{$('dictionaryFile').click();}}
 $('openLocalDatabase').onclick=openLocalDatabase;$('openDatabaseFromSettings').onclick=openLocalDatabase;$('reloadLocalDatabase').onclick=reloadLocalDatabase;
-async function loadAppSettings(){try{const lang=await get('appSettings','language');$('languageSelect').value=lang?.value||'ru';applyLanguage($('languageSelect').value);const bg=await get('appSettings','background');if(bg?.value)applyBackground(bg.value);if(window.retroVault?.readLocalDatabase)await reloadLocalDatabase();}catch(e){console.warn('Settings load failed',e);}}
+async function loadAppSettings(){try{const lang=await get('appSettings','language');$('languageSelect').value=lang?.value||'ru';applyLanguage($('languageSelect').value);const bg=await get('appSettings','background');const transform=await get('appSettings','backgroundTransform');if(bg?.value)applyBackground(bg.value,transform?.value||{x:0,y:0,scale:1});if(window.retroVault?.readLocalDatabase)await reloadLocalDatabase();}catch(e){console.warn('Settings load failed',e);}}
 
 $('backupBtn').onclick=async()=>{const data={app:'RetroVault',version:1,exportedAt:new Date().toISOString(),categories,items};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RetroVault-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена');};
 $('restoreBtn').onclick=()=>$('restoreFile').click();
