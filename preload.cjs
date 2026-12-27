@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('retroVault', {
   readLocalDatabase: () => ipcRenderer.invoke('retrovault:read-local-database'),
+  onOpenBrowser: (callback) => ipcRenderer.on('retrovault:open-browser', (_event, url) => callback(url)),
   getDatabaseIndex: () => ipcRenderer.invoke('retrovault:database-index'),
   readDatabaseImage: (args) => ipcRenderer.invoke('retrovault:database-image', args),
   readWikiArticle: (filename) => ipcRenderer.invoke('retrovault:wiki-article', filename),
