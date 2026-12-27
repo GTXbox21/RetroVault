@@ -60,3 +60,27 @@ selectable text; scanned pages need OCR first.
 For best offline HTML results, use self-contained files and embed images.
 
 After editing files, press "Refresh database" in RetroVault settings.
+
+
+RETROVAULT 0.7.0 ADDITIONS
+-------------------------
+
+PDF IMPORT FROM AN ITEM FORM
+----------------------------
+When adding or editing a collection item, attach a PDF in the
+"Encyclopedia article" field. On save, RetroVault copies it to the configured
+WIKI folder and updates WIKI_INDEX.txt automatically. The maximum PDF size
+is 50 MB. The item name is used to create the PDF filename.
+
+STORAGE LOCATIONS
+-----------------
+Settings > Storage locations lets you choose separate folders for:
+- Application data and settings (including the IndexedDB collection database)
+- Chromium cache
+- The editable Database folder (pictures and Wiki articles)
+
+For application data and Database moves, choose an empty destination folder.
+RetroVault copies the existing files and leaves the original files untouched.
+The application restarts after changing a location. Keep the small
+%APPDATA%\\RetroVault-StoragePaths.json bootstrap file: it tells RetroVault
+where the relocated application data and cache are stored.
