@@ -645,7 +645,7 @@ const clear=$('clearBackground').onclick;$('clearBackground').onclick=async()=>{
 const loadSettings=loadAppSettings;loadAppSettings=async()=>{await loadSettings();try{await load();}catch(e){console.warn('Background slideshow load failed',e);}};
 })();
 
-</script>
+<\/script>
 </body></html>';
   $('wikiFrame').srcdoc=wrapper;openModal('wikiModal');
  }catch(e){rvAlert('Не удалось открыть статью: '+(e.message||e));}
