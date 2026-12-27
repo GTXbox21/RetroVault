@@ -6,7 +6,7 @@ const fs = require('fs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.setName('RetroVault');
 const appDataRoot=path.join(app.getPath('appData'),'RetroVault');
-const storageConfigPath=path.join(appDataRoot,'StoragePaths.json');
+const storageConfigPath=path.join(app.getPath('appData'),'RetroVault-StoragePaths.json');
 let storagePaths={};
 try{storagePaths=JSON.parse(fs.readFileSync(storageConfigPath,'utf8'));}catch{}
 app.setPath('userData',storagePaths.userData||appDataRoot);
