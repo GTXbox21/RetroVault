@@ -493,12 +493,12 @@ function bindCards(root){root.querySelectorAll('[data-item]').forEach(el=>el.onc
 function renderRecent(){const recent=items.filter(i=>!i.wishlist).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,8);$('recentGrid').innerHTML=recent.length?recent.map(card).join(''):`<div class="empty"><div class="big">▧</div><b>Коллекция пока пуста</b>Добавь первый предмет — и начнём собирать твой цифровой музей.</div>`;bindCards($('recentGrid'));}
 
 const browserView=$('browserView'),externalBrowser=$('externalBrowser');
-function openExternalInApp(url){if(!/^https?:\\/\\//i.test(url))return;$('browserAddress').textContent=url;browserView.hidden=false;$('topbar').hidden=true;$('overview').hidden=true;$('categoryView').hidden=true;$('objectPage').hidden=true;externalBrowser.src=url;}
+function openExternalInApp(url){if(!/^https?:\/\//i.test(url))return;$('browserAddress').textContent=url;browserView.hidden=false;$('topbar').hidden=true;$('overview').hidden=true;$('categoryView').hidden=true;$('objectPage').hidden=true;externalBrowser.src=url;}
 function returnToLibrary(){browserView.hidden=true;$('topbar').hidden=false;showView();}
 window.retroVault?.onOpenBrowser?.(url=>openExternalInApp(url));
 $('browserReturn').onclick=returnToLibrary;$('browserBack').onclick=()=>{if(externalBrowser.canGoBack())externalBrowser.goBack();};$('browserForward').onclick=()=>{if(externalBrowser.canGoForward())externalBrowser.goForward();};$('browserReload').onclick=()=>externalBrowser.reload();
 externalBrowser.addEventListener('did-navigate',e=>{$('browserAddress').textContent=e.url;});externalBrowser.addEventListener('did-navigate-in-page',e=>{$('browserAddress').textContent=e.url;});
-externalBrowser.addEventListener('new-window',e=>{if(/^https?:\\/\\//i.test(e.url))openExternalInApp(e.url);});
+externalBrowser.addEventListener('new-window',e=>{if(/^https?:\/\//i.test(e.url))openExternalInApp(e.url);});
 
 function showView(){
   $('objectPage').hidden=!objectPageOpen;
