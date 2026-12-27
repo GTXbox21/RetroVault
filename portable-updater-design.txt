@@ -1,0 +1,18 @@
+RetroVault portable updater prototype
+=====================================
+
+- The app checks the latest stable GitHub Release.
+- Releases must include RetroVault-X.Y.Z-portable.exe and the matching .sha256 file.
+- The app downloads the EXE beside the currently running portable EXE.
+- SHA-256 is verified before any replacement is attempted.
+- A PowerShell helper waits for the app to exit, moves the old EXE to a backup, installs the new EXE, and restarts it.
+- On replacement failure, the helper restores the backup.
+- User data remains in Electron userData and is not touched by the updater.
+
+Test plan:
+1. Build and run the portable EXE from a normal writable folder.
+2. Publish a test release with a higher version number.
+3. Check that the update is detected and the checksum passes.
+4. Confirm the app restarts and the new version is reported.
+5. Confirm IndexedDB, custom backgrounds, and Database files remain intact.
+6. Simulate an interrupted/corrupt download and confirm no replacement occurs.
