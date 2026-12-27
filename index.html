@@ -160,6 +160,10 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 @media(max-width:560px){.music-player{grid-template-columns:1fr;gap:10px;padding:12px}.music-player .music-controls{grid-column:1;grid-row:auto;justify-content:flex-start}.music-player .music-extra{grid-column:1;grid-row:auto}.music-player .music-progress{grid-column:1;grid-row:auto}}
 
 *{scrollbar-width:thin;scrollbar-color:#405572 #111a26}*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:#101824;border-radius:10px}*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#526d91,#354a66);border:2px solid #101824;border-radius:10px}*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7898c2,#4b6689)}*::-webkit-scrollbar-corner{background:#101824}
+
+/* Keep the main scroll area flush with the right edge of the app window. */
+main.main#mainContent{width:auto;max-width:none;margin:0;justify-self:stretch;min-width:0;}
+.app{width:100%;min-width:0;}
 </style>
 </head>
 <body>
