@@ -71,6 +71,11 @@ ipcMain.handle('retrovault:choose-storage-path',async(_event,kind)=>{
  }else{
   const current=await getDatabasePaths();if(path.resolve(current.root)===destination)return {unchanged:true};
   if(pathsOverlap(current.root,destination))throw new Error('Нельзя размещать новую базу внутри текущей папки или наоборот.');
+  try{await fs.promises.access(current.root);}catch{
+   await fs.promises.mkdir(current.root,{recursive:true});
+   for(const dir of ['PICS/Consoles','PICS/Games','WIKI'])await fs.promises.mkdir(path.join(current.root,dir),{recursive:true});
+   for(const name of ['CONFIG.txt','TAGS.txt','WIKI_INDEX.txt']){const target=path.join(current.root,name);try{await fs.promises.access(target);}catch{const template=path.join(defaultDatabaseDir,name);try{await fs.promises.copyFile(template,target);}catch{if(name==='CONFIG.txt')await fs.promises.writeFile(target,defaultConfig,'utf8');else await fs.promises.writeFile(target,'','utf8');}}}
+  }
   await copyFolderContents(current.root,destination);
   let config=await fs.promises.readFile(databaseConfigPath,'utf8');
   if(/^DatabasePath\s*=.*$/im.test(config))config=config.replace(/^DatabasePath\s*=.*$/im,'DatabasePath='+destination.replace(/\\/g,'/'));
