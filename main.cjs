@@ -20,7 +20,7 @@ async function ensureDatabase(){
  const files={
   'CONFIG.txt':defaultConfig,
   'TAGS.txt':'# Image mapping. Use exact item names.\n[CONSOLES]\n# PlayStation 2 = PlayStation_2.jpg\n# Dreamcast = Dreamcast.jpg\n\n[GAMES]\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.jpg\n',
-  'WIKI_INDEX.txt':'# Article mapping. Use exact item names.\n[CONSOLES]\n# PlayStation 2 = PlayStation_2.html\n# Dreamcast = Dreamcast.html\n\n[GAMES]\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.html\n'
+  'WIKI_INDEX.txt':'# Article mapping. Use exact item names.\n[CONSOLES]\n# PlayStation 2 = PlayStation_2.pdf\n# Dreamcast = Dreamcast.html\n\n[GAMES]\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.html\n'
  };
  for(const [name,content] of Object.entries(files)){const p=path.join(defaultDatabaseDir,name);try{await fs.promises.access(p);}catch{await fs.promises.writeFile(p,content,'utf8');}}
 }
