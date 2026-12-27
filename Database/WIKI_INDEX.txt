@@ -1,6 +1,6 @@
 # Article mapping. Use exact item names.
 [CONSOLES]
-# PlayStation 2 = PlayStation_2.html
+# PlayStation 2 = PlayStation_2.pdf
 # Dreamcast = Dreamcast.html
 
 [GAMES]
