@@ -498,7 +498,7 @@ function returnToLibrary(){browserView.hidden=true;$('topbar').hidden=false;show
 window.retroVault?.onOpenBrowser?.(url=>openExternalInApp(url));
 $('browserReturn').onclick=returnToLibrary;$('browserBack').onclick=()=>{if(externalBrowser.canGoBack())externalBrowser.goBack();};$('browserForward').onclick=()=>{if(externalBrowser.canGoForward())externalBrowser.goForward();};$('browserReload').onclick=()=>externalBrowser.reload();
 externalBrowser.addEventListener('did-navigate',e=>{$('browserAddress').textContent=e.url;});externalBrowser.addEventListener('did-navigate-in-page',e=>{$('browserAddress').textContent=e.url;});
-externalBrowser.addEventListener('new-window',e=>{if(/^https?:\/\//i.test(e.url))openExternalInApp(e.url);});
+externalBrowser.addEventListener('new-window',e=>{e.preventDefault();if(/^https?:\/\//i.test(e.url))openExternalInApp(e.url);});
 
 function showView(){
   $('objectPage').hidden=!objectPageOpen;
