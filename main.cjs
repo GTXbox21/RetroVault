@@ -9,9 +9,9 @@ app.setPath('userData', path.join(app.getPath('appData'), 'RetroVault'));
 const localDatabasePath = path.join(app.getPath('userData'), 'RetroVault_локальная_база.txt');
 const databaseConfigPath = path.join(app.getPath('userData'), 'Database', 'CONFIG.txt');
 const defaultDatabaseDir = path.join(app.getPath('userData'), 'Database');
-const defaultConfig = '# RetroVault Database configuration\\n# Paths are relative to this Database folder unless an absolute path is used.\\n[DATABASE]\\nDatabasePath=.\\n\\n[PICS]\\nConsoles=PICS/Consoles\\nGames=PICS/Games\\n\\n[WIKI]\\nArticles=WIKI\\nTagsFile=TAGS.txt\\nIndexFile=WIKI_INDEX.txt\\n';
+const defaultConfig = '# RetroVault Database configuration\n# Paths are relative to this Database folder unless an absolute path is used.\n[DATABASE]\nDatabasePath=.\n\n[PICS]\nConsoles=PICS/Consoles\nGames=PICS/Games\n\n[WIKI]\nArticles=WIKI\nTagsFile=TAGS.txt\nIndexFile=WIKI_INDEX.txt\n';
 
-function parseConfig(text){const out={};let section='';for(const raw of String(text||'').split(/\\r?\\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;if(/^\\[.+\\]$/.test(line)){section=line.slice(1,-1).trim().toUpperCase();continue;}const i=line.indexOf('=');if(i>0)out[(section?section+'.':'')+line.slice(0,i).trim()]=line.slice(i+1).trim();}return out;}
+function parseConfig(text){const out={};let section='';for(const raw of String(text||'').split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;if(/^\[.+\]$/.test(line)){section=line.slice(1,-1).trim().toUpperCase();continue;}const i=line.indexOf('=');if(i>0)out[(section?section+'.':'')+line.slice(0,i).trim()]=line.slice(i+1).trim();}return out;}
 function safeInside(root,relative){const resolved=path.resolve(root,relative||'.');if(resolved!==root&&!resolved.startsWith(root+path.sep))throw new Error('Database path is outside the configured folder');return resolved;}
 async function ensureDatabase(){
  await fs.promises.mkdir(defaultDatabaseDir,{recursive:true});
@@ -19,8 +19,8 @@ async function ensureDatabase(){
  for(const dir of dirs)await fs.promises.mkdir(path.join(defaultDatabaseDir,dir),{recursive:true});
  const files={
   'CONFIG.txt':defaultConfig,
-  'TAGS.txt':'# Image mapping. Use exact item names.\\n[CONSOLES]\\n# PlayStation 2 = PlayStation_2.jpg\\n# Dreamcast = Dreamcast.jpg\\n\\n[GAMES]\\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.jpg\\n',
-  'WIKI_INDEX.txt':'# Article mapping. Use exact item names.\\n[CONSOLES]\\n# PlayStation 2 = PlayStation_2.html\\n# Dreamcast = Dreamcast.html\\n\\n[GAMES]\\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.html\\n'
+  'TAGS.txt':'# Image mapping. Use exact item names.\n[CONSOLES]\n# PlayStation 2 = PlayStation_2.jpg\n# Dreamcast = Dreamcast.jpg\n\n[GAMES]\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.jpg\n',
+  'WIKI_INDEX.txt':'# Article mapping. Use exact item names.\n[CONSOLES]\n# PlayStation 2 = PlayStation_2.html\n# Dreamcast = Dreamcast.html\n\n[GAMES]\n# Grand Theft Auto: San Andreas = GTA_San_Andreas.html\n'
  };
  for(const [name,content] of Object.entries(files)){const p=path.join(defaultDatabaseDir,name);try{await fs.promises.access(p);}catch{await fs.promises.writeFile(p,content,'utf8');}}
 }
@@ -44,7 +44,7 @@ ipcMain.handle('retrovault:database-image',async(_event,{kind,filename})=>{
 });
 ipcMain.handle('retrovault:wiki-article',async(_event,filename)=>{
  const p=await getDatabasePaths();if(typeof filename!=='string'||filename!==path.basename(filename))return null;
- const file=path.join(p.wiki,filename);if(!/\\.(html?|xhtml)$/i.test(filename))return null;
+ const file=path.join(p.wiki,filename);if(!/\.(html?|xhtml)$/i.test(filename))return null;
  try{return await fs.promises.readFile(file,'utf8');}catch{return null;}
 });
 ipcMain.handle('retrovault:open-database-folder',async()=>{await ensureDatabase();const p=await getDatabasePaths();const error=await shell.openPath(p.root);if(error)throw new Error(error);return true;});
