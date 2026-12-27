@@ -1,0 +1,7 @@
+# Image mapping. Use exact item names.
+[CONSOLES]
+# PlayStation 2 = PlayStation_2.jpg
+# Dreamcast = Dreamcast.jpg
+
+[GAMES]
+# Grand Theft Auto: San Andreas = GTA_San_Andreas.jpg
