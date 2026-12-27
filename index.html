@@ -109,12 +109,14 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 .object-backbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;gap:12px}
 .object-backhint{font-size:10px;letter-spacing:1.8px;color:#71849e;font-weight:700}
 .object-hero{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr);gap:28px;align-items:center;margin-bottom:26px}
-.object-hero-media{height:310px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b2939,#101823);color:#71849b;font-size:58px}
-.object-hero-media img{width:100%;height:100%;object-fit:contain;padding:12px}
+.object-hero-media{min-height:310px;height:auto;max-height:470px;padding:12px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b2939,#101823);color:#71849b;font-size:58px}
+.object-hero-media img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;padding:0}
 .object-hero-info .eyebrow,.object-article-head .eyebrow{font-size:10px;letter-spacing:1.8px;color:#8db7ff;font-weight:750}
 .object-hero-info h1{font-size:clamp(30px,4vw,46px);margin:8px 0}
 .object-hero-info .sub{margin:0 0 18px}
 .object-hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#objectBought{background:#1d3a34;border-color:#376b58;color:#b9f1d8}
+#objectBought:hover{background:#285044;border-color:#4c8b70}
 .object-condition{font-size:12px;color:#a8c8ed;background:#22344a;border:1px solid #354d69;padding:6px 10px;border-radius:20px}
 .object-page-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
 .object-article-card,.object-side-card{background:linear-gradient(150deg,#172333,#121b27);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -138,7 +140,7 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
 .object-gallery img{width:100%;height:86px;object-fit:cover;border-radius:8px;border:1px solid #34465d}
 .object-back-bottom{display:flex;justify-content:center;margin:24px 0 8px}
 @media(max-width:900px){.object-page-grid{grid-template-columns:1fr}.object-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.object-side-card:first-child{grid-row:span 2}}
-@media(max-width:650px){.object-hero{grid-template-columns:1fr;gap:17px}.object-hero-media{height:230px}.object-sidebar{grid-template-columns:1fr}.object-side-card:first-child{grid-row:auto}.object-backhint{display:none}#objectWikiFrame{height:760px}}
+@media(max-width:650px){.object-hero{grid-template-columns:1fr;gap:17px}.object-hero-media{min-height:230px;height:auto;max-height:400px}.object-hero-media img{max-height:370px}.object-sidebar{grid-template-columns:1fr}.object-side-card:first-child{grid-row:auto}.object-backhint{display:none}#objectWikiFrame{height:760px}}
 </style>
 </head>
 <body>
@@ -182,7 +184,7 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
         <div class="eyebrow" id="objectCategory"></div>
         <h1 id="objectTitle"></h1>
         <p id="objectSubtitle" class="sub"></p>
-        <div class="object-hero-actions"><button class="btn primary" id="objectEdit">✎ Редактировать</button><span class="object-condition" id="objectCondition"></span></div>
+        <div class="object-hero-actions"><button class="btn primary" id="objectEdit">✎ Редактировать</button><button class="btn" id="objectBought" hidden>✓ Куплено</button><span class="object-condition" id="objectCondition"></span></div>
       </div>
     </div>
     <div class="object-page-grid">
@@ -212,8 +214,8 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
       <div class="field" id="modelField"><label>МОДЕЛЬ / РЕВИЗИЯ</label><input id="fModel" list="modelSuggestions" placeholder="SCPH-5502, VA0..."><datalist id="modelSuggestions"></datalist></div>
       <div class="field" id="yearField" hidden><label>ГОД ВЫХОДА</label><select id="fYear"><option value="">Не указан</option></select></div>
       <div class="field"><label>СОСТОЯНИЕ</label><select id="fCondition"><option>Отличное</option><option>Хорошее</option><option>Удовлетворительное</option><option>Требует ремонта</option><option>На запчасти</option></select></div>
-      <div class="field"><label>ЦЕНА ПОКУПКИ</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="0"></div>
-      <div class="field"><label>ДАТА ПОКУПКИ <span style="color:#7f91a9;font-weight:400">(необязательно)</span></label><input id="fDate" type="date"></div>
+      <div class="field" id="purchasePriceField"><label>ЦЕНА ПОКУПКИ</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+      <div class="field" id="purchaseDateField"><label>ДАТА ПОКУПКИ <span style="color:#7f91a9;font-weight:400">(необязательно)</span></label><input id="fDate" type="date"></div>
       <div class="field full"><label>ФОТОГРАФИИ</label><label class="upload" for="photoInput">＋ Нажми, чтобы выбрать изображения (можно несколько)<input id="photoInput" type="file" accept="image/*" multiple></label><div class="photos" id="photoPreview"></div></div>
       <div class="field full"><label>ОПИСАНИЕ / ЗАМЕТКИ</label><textarea id="fNotes" placeholder="История покупки, особенности, серийный номер, модификации, ремонт..."></textarea></div>
     </div>
@@ -238,6 +240,8 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.7px;margin:0 0 7px}.sub{color
   <div class="modal-foot"><span></span><button class="btn" data-close="settingsModal">Готово</button></div>
 </div></div>
 
+
+<div class="modal-back" id="moveWishlistModal"><div class="modal" style="max-width:440px"><div class="modal-head"><h2>Перенести в коллекцию</h2><button class="btn ghost" data-close="moveWishlistModal">✕</button></div><div class="modal-content"><div class="field"><label>ВЫБЕРИ РАЗДЕЛ</label><select id="moveWishlistCategory" class="settings-select"></select></div><p class="settings-note">После переноса предмет появится в выбранном разделе, а из списка желаемого исчезнет.</p></div><div class="modal-foot"><button class="btn" data-close="moveWishlistModal">Отмена</button><button class="btn primary" id="confirmWishlistMove">Перенести</button></div></div></div>
 
 <div class="modal-back" id="wikiModal"><div class="modal">
   <div class="modal-head"><h2 id="wikiTitle">Энциклопедия</h2><button class="btn ghost" data-close="wikiModal">✕</button></div>
@@ -523,17 +527,34 @@ async function openWikiArticle(name,kind){
   const article=await window.retroVault.readWikiArticle(filename);
   if(!article){rvAlert('Статья не найдена. Проверь WIKI_INDEX.txt и папку WIKI.');return;}
   $('wikiTitle').textContent=name+' — Энциклопедия';
-  const safeHtml=article.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<base\b[^>]*>/gi,'');
+  if(article.type==='pdf'){$('wikiFrame').removeAttribute('sandbox');$('wikiFrame').removeAttribute('srcdoc');$('wikiFrame').src=article.dataUrl;openModal('wikiModal');return;}
+  $('wikiFrame').setAttribute('sandbox','');$('wikiFrame').removeAttribute('src');
+  const articleText=typeof article==='string'?article:article.content;
+  const safeHtml=articleText.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<base\b[^>]*>/gi,'');
   const wrapper='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.65 Segoe UI,Arial,sans-serif;color:#202936;max-width:900px;margin:32px auto;padding:0 24px}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccd3dc;padding:7px}a{color:#245fa8}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>'+safeHtml+'</body></html>';
   $('wikiFrame').srcdoc=wrapper;openModal('wikiModal');
  }catch(e){rvAlert('Не удалось открыть статью: '+(e.message||e));}
 }
 function norm(s){return String(s||'').trim().toLowerCase();}
+function collectionCategories(){return categories.filter(c=>['консоли','игры'].includes(norm(c.name)));}
+let pendingWishlistMoveId=null;
+function moveWishlistToCollection(id){
+ const item=items.find(x=>x.id===id);if(!item||!item.wishlist)return;
+ const allowed=collectionCategories(),current=allowed.find(c=>c.id===item.categoryId);
+ if(current){completeWishlistMove(id,current.id);return;}
+ if(!allowed.length){rvAlert('Не найдены разделы «Консоли» или «Игры». Проверь названия разделов библиотеки.');return;}
+ pendingWishlistMoveId=id;$('moveWishlistCategory').innerHTML=allowed.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');openModal('moveWishlistModal');
+}
+async function completeWishlistMove(id,categoryId){
+ const item=items.find(x=>x.id===id),target=categories.find(c=>c.id===categoryId);if(!item||!item.wishlist||!target)return;
+ item.wishlist=false;item.categoryId=target.id;item.updatedAt=Date.now();await put('items',item);currentCat=target.id;objectPageOpen=false;await refresh();await openDetail(id);toast('Предмет перенесён в '+target.name);
+}
+$('confirmWishlistMove').onclick=async()=>{if(!pendingWishlistMoveId)return;const id=pendingWishlistMoveId;pendingWishlistMoveId=null;const categoryId=$('moveWishlistCategory').value;closeModal('moveWishlistModal');await completeWishlistMove(id,categoryId);};
 function isGamesCategory(id){return norm(categoryName(id))==='игры';}
 function isConsoleCategory(id){return norm(categoryName(id))==='консоли';}
 function fillYears(){const sel=$('fYear');if(sel.options.length>1)return;for(let y=2026;y>=1958;y--){const o=document.createElement('option');o.value=String(y);o.textContent=String(y);sel.appendChild(o);}}
 function consoleKey(){const typed=norm($('fName').value);return consoleNames.find(n=>norm(n)===typed)||Object.keys(consoleModels).find(n=>norm(n)===typed)||'';}
-function updateCatalogFields(){const game=isGamesCategory($('fCategory').value), consoleItem=isConsoleCategory($('fCategory').value);$('modelField').hidden=game;$('yearField').hidden=!(game||consoleItem);$('brandLabel').textContent=game?'ИЗДАТЕЛЬ / РАЗРАБОТЧИК':'ПРОИЗВОДИТЕЛЬ';$('fBrand').placeholder=game?'Sony, Nintendo, Konami...':'Sony, Sega, Nintendo...';$('fModel').list=consoleItem?'modelSuggestions':'';const key=consoleKey();$('modelSuggestions').innerHTML=(consoleModels[key]||[]).map(x=>`<option value="${esc(x)}">`).join('');updateDatabaseImageHint();}
+function updateCatalogFields(){const game=isGamesCategory($('fCategory').value), consoleItem=isConsoleCategory($('fCategory').value);const wishlistMode=currentCat===WISHLIST||!!items.find(i=>i.id===$('itemId').value)?.wishlist;$('purchasePriceField').hidden=wishlistMode;$('purchaseDateField').hidden=wishlistMode;$('modelField').hidden=game;$('yearField').hidden=!(game||consoleItem);$('brandLabel').textContent=game?'ИЗДАТЕЛЬ / РАЗРАБОТЧИК':'ПРОИЗВОДИТЕЛЬ';$('fBrand').placeholder=game?'Sony, Nintendo, Konami...':'Sony, Sega, Nintendo...';$('fModel').list=consoleItem?'modelSuggestions':'';const key=consoleKey();$('modelSuggestions').innerHTML=(consoleModels[key]||[]).map(x=>`<option value="${esc(x)}">`).join('');updateDatabaseImageHint();}
 function loadDictionaryText(text){let section='',names=[],models={};for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;if(/^\[.+\]$/.test(line)){section=line.slice(1,-1).trim().toUpperCase();continue;}if(section==='CONSOLES'||section==='КОНСОЛИ'){names.push(line);}else if(section==='MODELS'||section==='МОДЕЛИ'){const ix=line.indexOf('=');if(ix>0){const key=line.slice(0,ix).trim();models[key]=line.slice(ix+1).split(';').map(x=>x.trim()).filter(Boolean);}}}if(names.length)consoleNames=names;if(Object.keys(models).length)consoleModels=models;$('consoleSuggestions').innerHTML=consoleNames.map(x=>`<option value="${esc(x)}">`).join('');updateCatalogFields();$('dictionaryStatus').textContent='Загружен пользовательский справочник';toast('Текстовый справочник загружен');}
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
@@ -546,7 +567,7 @@ function newItem(){ $('itemForm').reset();$('itemId').value='';editingPhotos=[];
 function editItem(i){$('itemForm').reset();$('itemId').value=i.id;fillCategorySelect(i.categoryId);fillYears();$('fName').value=i.name||'';$('fBrand').value=i.brand||'';$('fModel').value=i.model||'';$('fYear').value=i.year||'';$('fCondition').value=i.condition||'Хорошее';$('fPrice').value=i.price??'';$('fDate').value=i.date||'';$('fNotes').value=i.notes||'';updateCatalogFields();editingPhotos=[...(i.photos||[])];renderPhotoPreview();$('itemModalTitle').textContent='Изменить предмет';$('deleteItem').style.visibility='visible';openModal('itemModal');}
 $('photoInput').onchange=async e=>{for(const file of [...e.target.files]){if(!file.type.startsWith('image/'))continue;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});editingPhotos.push(data);}e.target.value='';renderPhotoPreview();};
 function renderPhotoPreview(){$('photoPreview').innerHTML=editingPhotos.map((p,n)=>`<div class="photo"><img src="${p}"><button type="button" data-photo="${n}">×</button></div>`).join('');$('photoPreview').querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{editingPhotos.splice(+b.dataset.photo,1);renderPhotoPreview();});}
-$('saveItem').onclick=async()=>{const form=$('itemForm');if(!form.reportValidity())return;const id=$('itemId').value||uid();const old=items.find(i=>i.id===id);const obj={id,name:$('fName').value.trim(),categoryId:$('fCategory').value||'',brand:$('fBrand').value.trim(),model:isGamesCategory($('fCategory').value)?(old?.model||''):$('fModel').value.trim(),year:(isGamesCategory($('fCategory').value)||isConsoleCategory($('fCategory').value))?$('fYear').value:'',condition:$('fCondition').value,price:$('fPrice').value,date:$('fDate').value,notes:$('fNotes').value.trim(),photos:editingPhotos,wishlist:currentCat===WISHLIST?true:!!old?.wishlist,sortOrder:old?.sortOrder,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await put('items',obj);closeModal('itemModal');await refresh();if(objectPageOpen)await openDetail(id);toast('Предмет сохранён');};
+$('saveItem').onclick=async()=>{const form=$('itemForm');if(!form.reportValidity())return;const id=$('itemId').value||uid();const old=items.find(i=>i.id===id);const obj={id,name:$('fName').value.trim(),categoryId:$('fCategory').value||'',brand:$('fBrand').value.trim(),model:isGamesCategory($('fCategory').value)?(old?.model||''):$('fModel').value.trim(),year:(isGamesCategory($('fCategory').value)||isConsoleCategory($('fCategory').value))?$('fYear').value:'',condition:$('fCondition').value,price:(currentCat===WISHLIST||old?.wishlist)?'':$('fPrice').value,date:(currentCat===WISHLIST||old?.wishlist)?'':$('fDate').value,notes:$('fNotes').value.trim(),photos:editingPhotos,wishlist:currentCat===WISHLIST?true:!!old?.wishlist,sortOrder:old?.sortOrder,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};await put('items',obj);closeModal('itemModal');await refresh();if(objectPageOpen)await openDetail(id);toast('Предмет сохранён');};
 
 let objectPageOpen=false,objectPageScrollY=0,objectPageRequest=0;
 function backToLibrary(){
@@ -561,6 +582,7 @@ async function deleteCurrent(){
  toast('Запись удалена');
 }
 $('deleteItem').onclick=deleteCurrent;
+$('objectBought').onclick=()=>moveWishlistToCollection(selectedItem);
 function wikiDocument(article){
  let clean=String(article||'').replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<base\b[^>]*>/gi,'').replace(/<meta[^>]+http-equiv=["']?refresh["']?[^>]*>/gi,'');
  const styles=(clean.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi)||[]).join('\n');
@@ -590,18 +612,19 @@ async function openDetail(id){
  else{hero.removeAttribute('src');hero.hidden=true;placeholder.hidden=false;}
  const wikiFile=parseDatabaseMap(databaseIndex.wiki,wikiKind,i.name);
  const frame=$('objectWikiFrame'),empty=$('objectWikiEmpty'),status=$('objectWikiStatus');
+  $('objectBought').hidden=!i.wishlist;
  frame.hidden=true;frame.removeAttribute('srcdoc');empty.hidden=false;
  if(wikiFile&&window.retroVault?.readWikiArticle){
   status.textContent='Загружаю статью…';
   try{
    const article=await window.retroVault.readWikiArticle(wikiFile);
    if(request!==objectPageRequest)return;
-   if(article){frame.srcdoc=wikiDocument(article);frame.hidden=false;empty.hidden=true;status.textContent='Локальная статья из WIKI';}
-   else{status.textContent='Статья не найдена';empty.innerHTML='<h3>Статья пока недоступна</h3><p>Проверь имя файла в WIKI_INDEX.txt и наличие HTML-файла в папке WIKI.</p>';}
+   if(article){if(article.type==='pdf'){frame.removeAttribute('sandbox');frame.removeAttribute('srcdoc');frame.src=article.dataUrl;status.textContent='PDF-документ из WIKI';}else{frame.setAttribute('sandbox','');frame.removeAttribute('src');frame.srcdoc=wikiDocument(typeof article==='string'?article:article.content);status.textContent='Локальная статья из WIKI';}frame.hidden=false;empty.hidden=true;}
+   else{status.textContent='Статья не найдена';empty.innerHTML='<h3>Статья пока недоступна</h3><p>Проверь имя файла в WIKI_INDEX.txt и наличие HTML- или PDF-файла в папке WIKI.</p>';}
   }catch(e){status.textContent='Ошибка чтения статьи';empty.innerHTML='<h3>Не удалось загрузить статью</h3><p>'+esc(e.message||e)+'</p>';}
  }else{
   status.textContent='Статья не добавлена';
-  empty.innerHTML='<h3>Для этого объекта пока нет статьи</h3><p>Страница объекта уже готова. Добавь HTML-статью в папку WIKI и пропиши соответствие в WIKI_INDEX.txt — она появится здесь автоматически.</p>';
+  empty.innerHTML='<h3>Для этого объекта пока нет статьи</h3><p>Добавь HTML- или PDF-файл в папку WIKI и пропиши соответствие в WIKI_INDEX.txt — он появится здесь автоматически.</p>';
  }
  $('objectFacts').innerHTML=[
   ['Раздел',i.wishlist?'Список желаемого':categoryName(i.categoryId)],
@@ -609,8 +632,7 @@ async function openDetail(id){
   ['Модель',i.model||'—'],
   ['Год выпуска',i.year||'—'],
   ['Состояние',i.condition||'—'],
-  ['Цена покупки',i.price||'—'],
-  ['Дата покупки',i.date||'—'],
+  ...(!i.wishlist?[['Цена покупки',i.price||'—'],['Дата покупки',i.date||'—']]:[]),
   ['Фотографий',String(i.photos?.length||0)]
  ].map(([label,value])=>'<div class="object-fact"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
  $('objectNotes').textContent=i.notes||'Личных заметок пока нет.';
