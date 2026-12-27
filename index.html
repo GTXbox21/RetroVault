@@ -613,7 +613,7 @@ async function openDetail(id){
  const wikiFile=parseDatabaseMap(databaseIndex.wiki,wikiKind,i.name);
  const frame=$('objectWikiFrame'),empty=$('objectWikiEmpty'),status=$('objectWikiStatus');
   $('objectBought').hidden=!i.wishlist;
- frame.hidden=true;frame.removeAttribute('srcdoc');empty.hidden=false;
+ frame.hidden=true;frame.removeAttribute('srcdoc');frame.removeAttribute('src');empty.hidden=false;
  if(wikiFile&&window.retroVault?.readWikiArticle){
   status.textContent='Загружаю статью…';
   try{
