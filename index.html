@@ -845,6 +845,7 @@ $('backgroundSave').onclick=async()=>{
    if(item){item.data=draftBackground;item.transform={...draftTransform};await saveBackgroundCollection();renderBackgroundCollection();if(slideshowEnabled&&backgroundCollection.length)showBackgroundSlide(backgroundCollection.findIndex(x=>x.id===item.id),true);}
    backgroundEditorTargetId=null;closeBackgroundEditor();toast('Кадрирование сохранено');
   }else{
+   if(slideshowEnabled)await stopBackgroundSlideshow();
    await put('appSettings',{key:'background',value:draftBackground});
    await put('appSettings',{key:'backgroundTransform',value:draftTransform});
    applyBackground(draftBackground,draftTransform);
@@ -910,7 +911,7 @@ $('backgroundCollectionFiles').onchange=async e=>{
   try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});backgroundCollection.push({id:uid(),name:file.name,data,transform:{x:0,y:0,scale:1}});}
   catch{rvAlert('Не удалось загрузить изображение '+file.name);}
  }
- e.target.value='';try{await saveBackgroundCollection();renderBackgroundCollection();if(backgroundCollection.length===files.length&&backgroundCollection.length)showBackgroundSlide(0,true);}catch{rvAlert('Не удалось сохранить коллекцию фонов. Возможно, изображения слишком большие для доступного места в базе настроек.');}
+ e.target.value='';try{await saveBackgroundCollection();renderBackgroundCollection();}catch{rvAlert('Не удалось сохранить коллекцию фонов. Возможно, изображения слишком большие для доступного места в базе настроек.');}
 };
 $('backgroundSlideshowToggle').onclick=async()=>{if(slideshowEnabled)await stopBackgroundSlideshow();else await startBackgroundSlideshow();};
 $('backgroundSlideshowNext').onclick=()=>nextBackgroundSlide();
@@ -918,6 +919,7 @@ $('backgroundSlideshowInterval').onchange=async()=>{await saveBackgroundCollecti
 $('backgroundSlideshowRandom').onchange=saveBackgroundCollection;
 
 $('clearBackground').onclick=async()=>{
+ if(slideshowEnabled)await stopBackgroundSlideshow();
  await del('appSettings','background');
  await del('appSettings','backgroundTransform');
  applyBackground(null);
