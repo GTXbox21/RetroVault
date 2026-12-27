@@ -1,0 +1,13 @@
+# RetroVault Database configuration
+# Paths are relative to this Database folder unless an absolute path is used.
+[DATABASE]
+DatabasePath=.
+
+[PICS]
+Consoles=PICS/Consoles
+Games=PICS/Games
+
+[WIKI]
+Articles=WIKI
+TagsFile=TAGS.txt
+IndexFile=WIKI_INDEX.txt
