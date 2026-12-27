@@ -498,6 +498,7 @@ function showView(){
   if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();
 }
 function renderCategory(){
+  $('sortItems').hidden=false;
   const cat=categories.find(c=>c.id===currentCat);
   if(!cat){currentCat=null;showView();return;}
   $('categoryTitle').textContent=cat.name;
@@ -510,6 +511,7 @@ function renderCategory(){
   bindCards($('itemsGrid'));bindItemDrag($('itemsGrid'));
 }
 function renderWishlist(){
+  $('sortItems').hidden=true;
   $('categoryTitle').textContent=currentLanguage==='en'?'Wishlist':'Список желаемого';
   $('categoryDesc').textContent=currentLanguage==='en'?'Things you would like to add to your collection one day.':'Покупки, которые хочется однажды добавить в коллекцию.';
   $('manageCats').hidden=true;
