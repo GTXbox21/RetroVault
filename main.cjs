@@ -62,6 +62,7 @@ ipcMain.handle('retrovault:choose-storage-path',async(_event,kind)=>{
  const destination=path.resolve(result.filePaths[0]);
  if(kind==='userData'){
   const source=app.getPath('userData');if(path.resolve(source)===destination)return {unchanged:true};
+  for(const win of BrowserWindow.getAllWindows())await win.webContents.session.flushStorageData();
   if(pathsOverlap(source,destination))throw new Error('Нельзя размещать папку данных внутри старой папки или наоборот.');
   await copyFolderContents(source,destination);storagePaths={...storagePaths,userData:destination};
  }else if(kind==='cache'){
@@ -104,6 +105,7 @@ ipcMain.handle('retrovault:open-local-database', async () => {
 
 function createWindow() {
   const win = new BrowserWindow({
+    icon: path.join(__dirname,'assets','retrovault-icon.ico'),
     width: 1440,
     height: 920,
     minWidth: 900,
