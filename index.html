@@ -683,7 +683,7 @@ function newItem(){ $('itemForm').reset();$('itemId').value='';pendingWikiPdf=nu
 function editItem(i){$('itemForm').reset();pendingWikiPdf=null;$('wikiPdfStatus').textContent='Прикрепи новый PDF, чтобы заменить статью.';$('itemId').value=i.id;fillCategorySelect(i.categoryId);fillYears();$('fName').value=i.name||'';$('fBrand').value=i.brand||'';$('fModel').value=i.model||'';$('fYear').value=i.year||'';$('fCondition').value=i.condition||'Хорошее';$('fPrice').value=i.price??'';$('fDate').value=i.date||'';$('fNotes').value=i.notes||'';updateCatalogFields();editingPhotos=[...(i.photos||[])];renderPhotoPreview();$('itemModalTitle').textContent='Изменить предмет';$('deleteItem').style.visibility='visible';openModal('itemModal');}
 async function imageFileToDataUrl(file,{maxDimension=2560,quality=.9}={}){
  const readAsDataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('Image read failed'));reader.readAsDataURL(blob);});
- if(!file||!/^image\\/(?:jpeg|png|webp)$/i.test(file.type))return readAsDataUrl(file);
+ if(!file||!/^image\/(?:jpeg|png|webp)$/i.test(file.type))return readAsDataUrl(file);
  try{
   const bitmap=await createImageBitmap(file),largest=Math.max(bitmap.width,bitmap.height);
   if(file.size<=1024*1024&&largest<=maxDimension){bitmap.close?.();return readAsDataUrl(file);}
