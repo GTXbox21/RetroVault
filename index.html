@@ -510,13 +510,30 @@ $('rvDialogBack').addEventListener('click',e=>{if(e.target===$('rvDialogBack'))r
 async function refresh(){categories=(await all('categories')).sort((a,b)=>(a.sortOrder??9999)-(b.sortOrder??9999));items=await all('items');renderNav();renderStats();if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();else renderRecent();}
 function categoryName(id){return categories.find(c=>c.id===id)?.name||'Без категории';}
 function categoryIcon(c){const n=String(c.name||'').toLowerCase();if(n.includes('игр'))return '💿';if(n.includes('консол'))return '🎮';return c.icon||'▦';}
+function buildItemCounts(){
+ const ownedByCategory=new Map(),allByCategory=new Map();
+ const consoleIds=new Set(categories.filter(c=>String(c.name||'').trim().toLowerCase()==='консоли').map(c=>c.id));
+ const gameIds=new Set(categories.filter(c=>String(c.name||'').trim().toLowerCase()==='игры').map(c=>c.id));
+ let wishlist=0,totalOwned=0,consoles=0,games=0,totalValue=0;
+ for(const item of items){
+  const id=item.categoryId;
+  if(id)allByCategory.set(id,(allByCategory.get(id)||0)+1);
+  if(item.wishlist){wishlist++;continue;}
+  totalOwned++;
+  if(id)ownedByCategory.set(id,(ownedByCategory.get(id)||0)+1);
+  if(consoleIds.has(id))consoles++;
+  if(gameIds.has(id))games++;
+  totalValue+=Number(item.price)||0;
+ }
+ return {ownedByCategory,allByCategory,wishlist,totalOwned,consoles,games,totalValue};
+}
 function renderNav(){
-  const nav=$('nav');
+  const nav=$('nav'),counts=buildItemCounts();
   nav.innerHTML=`<button class="${currentCat===null?'active':''}" data-cat="overview"><span class="ico">⌂</span>${currentLanguage==='en'?'Overview':'Обзор'}</button>`+
-    categories.map(c=>`<button draggable="true" data-cat="${c.id}" class="${currentCat===c.id?'active':''}"><span class="ico">${categoryIcon(c)}</span>${esc(c.name)}<span class="count">${items.filter(i=>i.categoryId===c.id&&!i.wishlist).length}</span></button>`).join('');
+    categories.map(c=>`<button draggable="true" data-cat="${c.id}" class="${currentCat===c.id?'active':''}"><span class="ico">${categoryIcon(c)}</span>${esc(c.name)}<span class="count">${counts.ownedByCategory.get(c.id)||0}</span></button>`).join('');
   nav.querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(dragMoved){dragMoved=false;return;}objectPageOpen=false;$('objectPage').hidden=true;currentCat=b.dataset.cat==='overview'?null:b.dataset.cat;showView();};if(b.dataset.cat&&b.dataset.cat!=='overview')bindCategoryDrag(b);});
   $('wishlistNav').classList.toggle('active',currentCat===WISHLIST);
-  $('wishlistCount').textContent=items.filter(i=>i.wishlist).length;
+  $('wishlistCount').textContent=counts.wishlist;
 }
 let dragMoved=false;
 function bindCategoryDrag(el){
@@ -538,7 +555,7 @@ function bindItemDrag(root){
     el.onclick=()=>{if(dragMoved){dragMoved=false;return;}openDetail(el.dataset.item);};
   });
 }
-function renderStats(){const owned=items.filter(i=>!i.wishlist);$('totalCount').textContent=owned.length;$('catCount').textContent=owned.filter(i=>isConsoleCategory(i.categoryId)).length;$('photoCount').textContent=owned.filter(i=>isGamesCategory(i.categoryId)).length;const sum=owned.reduce((a,i)=>a+(Number(i.price)||0),0);$('valueCount').textContent=sum?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(sum):'—';}
+function renderStats(){const counts=buildItemCounts();$('totalCount').textContent=counts.totalOwned;$('catCount').textContent=counts.consoles;$('photoCount').textContent=counts.games;$('valueCount').textContent=counts.totalValue?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(counts.totalValue):'—';}
 function card(i){const img=i.photos?.[0];return `<article class="item" data-item="${i.id}"><div class="thumb">${img?`<img src="${img}" alt="">`:'▧'}</div><div class="item-body"><div class="item-title">${esc(i.name)}</div><div class="item-meta">${esc(i.wishlist?'Будущая покупка':([i.brand,isConsoleCategory(i.categoryId)?i.model:'',(isGamesCategory(i.categoryId)||isConsoleCategory(i.categoryId))?(i.year||''):(!isGamesCategory(i.categoryId)?i.model:'')].filter(Boolean).join(' · ')||categoryName(i.categoryId)))}</div><div class="tags">${i.wishlist?'<span class="tag warn">♡ В списке желаемого</span>':`<span class="tag ${i.condition==='Отличное'||i.condition==='Хорошее'?'good':i.condition==='Требует ремонта'?'warn':''}">${esc(i.condition||'Состояние не указано')}</span>`}${i.photos?.length?`<span class="tag">▧ ${i.photos.length}</span>`:''}</div></div></article>`;}
 function bindCards(root){root.querySelectorAll('[data-item]').forEach(el=>el.onclick=()=>openDetail(el.dataset.item));}
 function renderRecent(){const recent=items.filter(i=>!i.wishlist).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,8);$('recentGrid').innerHTML=recent.length?recent.map(card).join(''):`<div class="empty"><div class="big">▧</div><b>Коллекция пока пуста</b>Добавь первый предмет — и начнём собирать твой цифровой музей.</div>`;bindCards($('recentGrid'));}
@@ -742,7 +759,7 @@ async function openDetail(id){
 $('objectBackTop').onclick=backToLibrary;$('objectBackBottom').onclick=backToLibrary;
 $('search').oninput=()=>{if(currentCat===WISHLIST)renderWishlist();else if(currentCat)renderCategory();};
 $('manageCats').onclick=()=>{renderCats();openModal('catsModal')};
-function renderCats(){$('catList').innerHTML=categories.map(c=>`<div class="cat-sort-row" draggable="true" data-cat-sort="${c.id}" style="display:flex;gap:8px;align-items:center;background:#101824;border:1px solid #29384b;padding:9px;border-radius:9px"><span style="color:#71839b">⠿</span><span style="flex:1">${categoryIcon(c)} ${esc(c.name)} <small style="color:#8495ab">(${items.filter(i=>i.categoryId===c.id).length})</small></span><button type="button" class="btn" data-rename="${c.id}">Переименовать</button><button type="button" class="btn danger" data-catdel="${c.id}">×</button></div>`).join('');$('catList').querySelectorAll('[data-cat-sort]').forEach(bindCategoryDrag);$('catList').querySelectorAll('[data-rename]').forEach(b=>b.onclick=async()=>{const c=categories.find(x=>x.id===b.dataset.rename);if(!c)return;const n=await rvPrompt('Укажи новое название раздела:',c.name);if(typeof n==='string'&&n.trim()){c.name=n.trim();await put('categories',c);await refresh();renderCats();$('newCatName').focus();}});$('catList').querySelectorAll('[data-catdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.catdel;const linked=items.filter(x=>x.categoryId===id);if(!await rvConfirm(`Удалить раздел и все его предметы (${linked.length})? Это действие нельзя отменить.`))return;for(const i of linked)await del('items',i.id);await del('categories',id);if(currentCat===id)currentCat=null;await refresh();renderCats();$('newCatName').focus();});}
+function renderCats(){const counts=buildItemCounts();$('catList').innerHTML=categories.map(c=>`<div class="cat-sort-row" draggable="true" data-cat-sort="${c.id}" style="display:flex;gap:8px;align-items:center;background:#101824;border:1px solid #29384b;padding:9px;border-radius:9px"><span style="color:#71839b">⠿</span><span style="flex:1">${categoryIcon(c)} ${esc(c.name)} <small style="color:#8495ab">(${counts.allByCategory.get(c.id)||0})</small></span><button type="button" class="btn" data-rename="${c.id}">Переименовать</button><button type="button" class="btn danger" data-catdel="${c.id}">×</button></div>`).join('');$('catList').querySelectorAll('[data-cat-sort]').forEach(bindCategoryDrag);$('catList').querySelectorAll('[data-rename]').forEach(b=>b.onclick=async()=>{const c=categories.find(x=>x.id===b.dataset.rename);if(!c)return;const n=await rvPrompt('Укажи новое название раздела:',c.name);if(typeof n==='string'&&n.trim()){c.name=n.trim();await put('categories',c);await refresh();renderCats();$('newCatName').focus();}});$('catList').querySelectorAll('[data-catdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.catdel;const linked=items.filter(x=>x.categoryId===id);if(!await rvConfirm(`Удалить раздел и все его предметы (${linked.length})? Это действие нельзя отменить.`))return;for(const i of linked)await del('items',i.id);await del('categories',id);if(currentCat===id)currentCat=null;await refresh();renderCats();$('newCatName').focus();});}
 $('createCat').type='button';$('createCat').onclick=async()=>{const input=$('newCatName');const name=input.value.trim();if(!name){input.focus();return;}if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('Такой раздел уже есть');input.focus();return;}await put('categories',{id:uid(),name,icon:'▦',sortOrder:categories.length});input.value='';await refresh();renderCats();input.focus();toast('Раздел создан');};
 $('newCatName').addEventListener('keydown',e=>{if(e.key==='Enter'){$('createCat').click();}});
 $('manageCats').addEventListener('click',()=>setTimeout(()=>$('newCatName').focus(),80));
